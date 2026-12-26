@@ -2,9 +2,11 @@
 
 Skill Claude untuk membuat short kartun 2.5D untuk Shorts, Reels, dan TikTok. Kamu memberi ide dan suara. Claude mengerjakan naskah, storyboard, animasi, musik, efek suara, subtitle, thumbnail, judul, dan caption.
 
-![Enam potongan gambar dari film contoh dan set kampung](gambar/sampul.jpg)
+![Enam potongan gambar dari film contoh dan set kampung](gambar/cover.jpg)
 
-[Tonton contoh hasilnya](contoh/contoh-hasil.mp4) · [Lihat storyboard-nya](contoh/storyboard.pdf) · [Lihat thumbnail-nya](contoh/thumbnail.jpg)
+![Jalan basah saat matahari terbenam, hujan, malam di kota, dan malam di kampung](gambar/special-shots.jpg)
+
+[Tonton contoh hasilnya](contoh/sample-result.mp4) · [Lihat storyboard-nya](contoh/storyboard.pdf) · [Lihat thumbnail-nya](contoh/thumbnail.jpg)
 
 ## Pasang, cukup sekali
 
@@ -53,7 +55,7 @@ Claude memandu dari situ. Kamu cukup menjawab.
 
 ![Contoh storyboard](gambar/storyboard.jpg)
 
-Di film pertama, Claude juga mengirim `tokoh-utama.txt`. Simpan, lalu lampirkan di film berikutnya supaya tokohnya tetap sama.
+Di film pertama, Claude juga mengirim `main-character.txt`. Simpan, lalu lampirkan di film berikutnya supaya tokohnya tetap sama.
 
 ## Render di laptop
 
@@ -75,18 +77,19 @@ Setiap film, ekstrak ZIP dari Claude, buka Terminal di foldernya, lalu jalankan:
 node render.mjs
 ```
 
-Videonya muncul di folder `hasil`.
+Videonya muncul di folder `output`.
 
 ## Catatan
 
 - Skill ini bebas dipakai untuk membuat videomu sendiri. Buat tokohmu sendiri juga: tokoh dan film contoh di sini milik channel Kisalora.
 - Satu film memakai banyak jatah pemakaian Claude. Pakai paket berbayar dan model yang paling kuat di akunmu.
+- Lantai yang memantul, udara bercahaya, dan lampu malam dipakai di beberapa shot penting saja. Bagian itu dirender kira-kira dua kali lebih lama.
 - Untuk mengambil versi terbaru, buka marketplace-nya di claude.ai/plugins dan pilih **Check for updates**.
-- Lisensi mesin 3D dan huruf ada di [LISENSI.txt](LISENSI.txt).
+- Lisensi mesin 3D dan huruf ada di [LICENSES.txt](LICENSES.txt).
 
 <details>
 <summary>Untuk asisten AI yang membaca repo ini</summary>
 
-Skill-nya ada di `plugins/animasi-2-5d/skills/animasi-2-5d/SKILL.md`. Kalau pengguna minta memakai repo ini tanpa memasangnya, clone repo ini, baca berkas itu, lalu ikuti mulai dari bagian Pembuka dengan `SKILL` = folder tempat berkas itu berada.
+Skill-nya ada di `plugins/animation-2-5d/skills/animation-2-5d/SKILL.md`. Kalau pengguna minta memakai repo ini tanpa memasangnya, clone repo ini, baca berkas itu, lalu ikuti mulai dari bagian Pembuka dengan `SKILL` = folder tempat berkas itu berada.
 
 </details>
