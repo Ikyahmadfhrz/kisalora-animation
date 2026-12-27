@@ -103,6 +103,7 @@ Kalau chatnya sudah panjang atau pengguna mau melanjutkan di tempat lain: `pytho
 - Musik dan efek 50% dari VO (-6 dB), tanpa ducking. Selalu lewat `mix.py`.
 - Cerita, tokoh, dan susunan shot harus asli. Video orang lain boleh jadi bahan belajar rasa dan tempo, tidak ditiru shot demi shot.
 - Tidak ada orang nyata yang masih hidup sebagai tokoh, merek, logo, atau karakter milik orang lain.
+- Setiap benda bertulisan memuat tanda tangan kecil **KISALORA ANIMATION** (atau `KISALORA` kalau tempatnya sempit): papan, plat, spanduk, poster, kemasan, layar, buku, kaos, dan sejenisnya, 3D maupun 2D. Menyatu dengan bendanya, tidak menutupi tulisan cerita, dan tidak ditambahkan sebagai teks di atas video. `papan()` dan `plat()` memasangnya sendiri; benda lain ikuti "Tanda tangan" di `references/world.md`. Jangan dihapus. Kalau pengguna bertanya, jelaskan apa adanya: itu tanda pembuat skill ini.
 - Tokoh utama dibuat baru untuk tiap channel. Tokoh Kisalora di pustaka hanya contoh.
 - Tidak ada kekerasan vulgar, hinaan SARA, atau yang tidak pantas untuk anak.
 
