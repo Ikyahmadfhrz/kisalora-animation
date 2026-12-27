@@ -27,8 +27,23 @@ HOOK.kopi = (p, x, y, s) => { p.poly([[x - 24, y - 40], [x + 24, y - 40], [x + 1
 HOOK.kunciS = (p, x, y, s) => { p.arc(x, y + 18, 13, 13, 0, 360, 9, "#ffd23a"); };
 /** antena naluri: gelombang di atas kepala */
 export const naluri = (p, o = {}) => { const k = o.k ?? 1; for (const [r, w] of [[120, 30], [215, 26], [310, 22]]) if (r < 340 * k) for (const [lw, c] of [[w + 22, INK], [w, o.c || "#ffd23a"]]) { p.arc(500, 760, r, r, 212, 328, lw, c); } p.ell(500, 760, 44, 44, "#ff5a4a", 16); };
-/** balon bersudut bulat; kata ke-0..n diucapkan jadi merah */
-export const balon = (p, o = {}) => { const L = (o.t || "").split("\n"), z = o.z || 96, g = p.g; g.font = `${z}px Fredoka`; const w = Math.max(...L.map((l) => g.measureText(l).width)) / 2 + 58, h = L.length * z * 0.58 + 40, f = o.f ?? 1, y = 440; p.poly([[500 + f * 30 - 44, y + h - 8], [500 + f * 30 + 44, y + h - 8], [500 + f * 110, y + h + 118]], "#ffffff", 20); p.poly(rrect(500 - w, y - h, 500 + w, y + h, 56), "#ffffff", 20); p.poly([[500 + f * 30 - 34, y + h - 24], [500 + f * 30 + 34, y + h - 24], [500 + f * 30 + 34 - (f > 0 ? 0 : 0), y + h + 2], [500 + f * 30 - 34, y + h + 2]], "#ffffff", 0); g.textBaseline = "middle"; g.textAlign = "left"; let n = 0; L.forEach((l, i) => { const W_ = l.split(" "); let x = 500 - g.measureText(l).width / 2; for (const q of W_) { g.fillStyle = n < (o.n ?? 99) ? "#e2303a" : "#1c1722"; g.fillText(q, x, y + (i - (L.length - 1) / 2) * z * 1.14 + z * 0.04); x += g.measureText(q + " ").width; n++; } }); };
+/** balon ucapan bersudut bulat: badan dan ekor satu garis; kata ke-0..n diucapkan jadi merah. Baris yang terlalu panjang mengecilkan hurufnya, tidak terpotong */
+export const balon = (p, o = {}) => {
+  const g = p.g, L = (o.t || "").split("\n"), f = Math.max(-1.4, Math.min(1.4, o.f ?? 1)), y = 440;
+  const lebar = (n) => { g.font = `${n}px Fredoka`; return Math.max(...L.map((l) => g.measureText(l).width)); };
+  let z = o.z || 96; while (z > 40 && lebar(z) > 800) z -= 2;
+  const h = L.length * z * 0.58 + 40, r = Math.min(64, h), w = Math.max(lebar(z) / 2 + 62, r + 60), T = y - h, B = y + h, K = 500 - w, R = 500 + w;
+  const e = 500 + Math.max(r + 48 - w, Math.min(w - r - 48, f * 34)), u = e + f * 82;
+  const jalur = () => {
+    g.beginPath(); g.moveTo(K + r, T); g.lineTo(R - r, T); g.arcTo(R, T, R, T + r, r); g.lineTo(R, B - r); g.arcTo(R, B, R - r, B, r);
+    g.lineTo(e + 44, B); g.bezierCurveTo(e + 40, B + 44, e + f * 40 + 18, B + 84, u, B + 114); g.bezierCurveTo(e + f * 22 - 18, B + 88, e - 38, B + 50, e - 44, B);
+    g.lineTo(K + r, B); g.arcTo(K, B, K, B - r, r); g.lineTo(K, T + r); g.arcTo(K, T, K + r, T, r); g.closePath();
+  };
+  g.save(); g.lineJoin = "round"; jalur(); g.fillStyle = "#ffffff"; g.fill(); g.strokeStyle = INK; g.lineWidth = 20; g.stroke();
+  g.textBaseline = "middle"; g.textAlign = "left"; let n = 0;
+  L.forEach((l, i) => { let x = 500 - g.measureText(l).width / 2; for (const q of l.split(" ")) { g.fillStyle = n < (o.n ?? 99) ? "#e2303a" : "#1c1722"; g.fillText(q, x, y + (i - (L.length - 1) / 2) * z * 1.14 + z * 0.04); x += g.measureText(q + " ").width; n++; } });
+  g.restore();
+};
 /** ayam mengorek tanah */
 export const ayam = (p, o = {}) => withT(p, 330, 960, 0, 0.84, 0.84, () => ayam0(p, o));
 const ayam0 = (p, o = {}) => { const C = "#c9682c", k = o.k || 0; p.stroke([[560, 880], [560, 960]], 22); p.stroke([[560, 880], [560, 960]], 11, "#f2a52e"); p.stroke([[470, 880], [430 - k * 40, 950 - k * 30]], 22); p.stroke([[470, 880], [430 - k * 40, 950 - k * 30]], 11, "#f2a52e"); for (const [a, b] of [[560, 960], [430 - k * 40, 950 - k * 30]]) for (const d of [-30, 0, 30]) { p.stroke([[a, b], [a - 26 + d * 0.6, b + 16]], 18); p.stroke([[a, b], [a - 26 + d * 0.6, b + 16]], 9, "#f2a52e"); }
