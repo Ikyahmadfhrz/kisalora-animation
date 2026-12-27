@@ -3,10 +3,12 @@
 ## Sebelum mengirim storyboard
 - [ ] `build.mjs` lolos, semua panel sudah dilihat satu per satu pada ukuran setengah
 - [ ] bandingkan 3 panel dengan `assets/reference-images/style-1.jpg`: garis, cahaya, kekayaan latar setara
+- [ ] `node tools/render.mjs --periksa-3d` menulis "tidak ada benda low poly", dan tiap benda penting sudah dilihat dari dekat (`hd-3d.md`)
 - [ ] daftar periksa di `storyboard.md`
 - [ ] 3-6 shot istimewa sudah dipilih, dibandingkan dengan `assets/reference-images/special-shots.jpg`, dan muka tokohnya tetap paling terang
 
 ## Sebelum membungkus ZIP
+0. **3D HD.** `node tools/render.mjs --periksa-3d` bersih. Benda baru yang ditambahkan sesudah storyboard juga dilihat dari dekat.
 1. **Gerak.** Render kecil seluruh film, jalankan `motion.py`. `beku` harus kosong. Setiap `lonjakan` harus bisa dijelaskan (sentakan kamera, tulisan muncul, lampu menyala). `loop` harus sebanding dengan tetangganya.
 2. **Lihat urutannya.** `sheet.py` untuk tiap adegan padat, langkah 2-3 frame: kaki tidak meluncur, tangan tetap memegang, pose tidak loncat, orang tidak saling tembus.
 3. **Sambungan shot.** Lihat 4 frame sebelum dan 6 frame sesudah setiap potongan.

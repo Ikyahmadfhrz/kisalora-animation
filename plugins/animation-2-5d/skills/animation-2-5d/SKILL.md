@@ -27,10 +27,11 @@ Penggunanya biasanya bukan programmer dan belum pernah membuat animasi. **Kamu y
 
 Sesudah storyboard disetujui, kerjakan sampai jadi tanpa bertanya lagi.
 
-## Tiga hal yang menjaga gaya
-1. **Mesin tidak diubah.** `main.js`, `lighting.js`, `director.js`, `motion.js`, `world-tools.js`, `world-sets.js`, dan `render.html` memegang garis, cahaya, bayangan, blur, dan subtitle. Per film yang ditulis hanya `story.js`, `world.js`, `cast.js`, dan berkas suara/teks. Menulis mesin sendiri dari nol, atau memakai generator gambar, pasti menghasilkan gaya lain.
+## Empat hal yang menjaga gaya
+1. **Mesin tidak diubah.** `main.js`, `lighting.js`, `director.js`, `motion.js`, `world-tools.js`, `smooth-tools.js`, `world-sets.js`, dan `render.html` memegang garis, cahaya, bayangan, blur, dan subtitle. Per film yang ditulis hanya `story.js`, `world.js`, `cast.js`, dan berkas suara/teks. Menulis mesin sendiri dari nol, atau memakai generator gambar, pasti menghasilkan gaya lain.
 2. **Lihat acuannya.** Buka `assets/reference-images/style-1.jpg` dan `style-2.jpg` sebelum merancang, lalu bandingkan hasil rendermu dengannya. Kekayaan latarnya harus setara. Untuk 3-6 shot terpenting, pakai cahaya istimewa seperti di `assets/reference-images/special-shots.jpg` (lantai memantul, udara bercahaya, lampu berpendar).
 3. **Lihat hasilmu sendiri.** Kode yang jalan belum tentu gambar yang benar. Render, buka gambarnya, perbaiki, baru kirim.
+4. **Semua benda 3D HD sejak percobaan pertama, tanpa menunggu diminta.** Pengguna tidak boleh pernah melihat benda low poly, termasuk di storyboard dan pratinjau. Baca `references/hd-3d.md` sebelum membuat benda apa pun. Hewan, buah, kendaraan, dan benda lengkung dibuat dengan `smooth-tools.js`, bukan bola, tabung, dan kotak yang ditumpuk. Setiap gambar yang akan dikirim harus lolos `node tools/render.mjs --periksa-3d` (tulisannya "3D halus: tidak ada benda low poly"), lalu benda utamanya dilihat dari dekat dengan mata sendiri.
 
 ## Tahap 1. Naskah dan suara
 Baca `references/script-voice.md` (kalau skill `naskah-kisalora` terpasang, tulis naskahnya dengan skill itu). Beri dua versi naskah yang siap disalin, perkiraan detiknya, mana yang kamu sarankan, dan setelan suaranya. Setelah satu dipilih, beri petunjuk membuat suaranya (ada di berkas yang sama), lalu berhenti sampai berkas suaranya datang.
@@ -47,7 +48,7 @@ node tools/build.mjs && node tools/render.mjs --cek 30,140,250    # templat haru
 Kalau `setup.py` melaporkan Chrome tetap tidak ada, kirim ZIP proyeknya (`tools/pack.py --proyek`) dan minta pengguna menjalankan `node tools/render.mjs --cek 30,140,250` di laptopnya, lalu mengirim isi folder `check` ke chat.
 
 ## Tahap 3. Storyboard, lalu berhenti
-Baca `references/storyboard.md`, `style.md`, `characters.md`, `engine.md`, dan `world.md`. Pelajari `web/story.js` templat (berkomentar), lalu `assets/examples/excavation/story.js` untuk melihat film yang sudah jadi. Tempo mengikuti `references/camera-motion.md`: satu gambar minimal 2 detik, 24-30 shot untuk 60 detik.
+Baca `references/storyboard.md`, `style.md`, `characters.md`, `engine.md`, `world.md`, dan `hd-3d.md`. Pelajari `web/story.js` templat (berkomentar), lalu `assets/examples/excavation/story.js` untuk melihat film yang sudah jadi. Tempo mengikuti `references/camera-motion.md`: satu gambar minimal 2 detik, 24-30 shot untuk 60 detik.
 
 Tulis adegannya di `web/story.js`, lokasinya di `web/world.js`, benda dan baju baru di `cast.js`, isi `board.json`, lalu:
 ```bash
@@ -107,7 +108,7 @@ Kalau chatnya sudah panjang atau pengguna mau melanjutkan di tempat lain: `pytho
 ## Peta
 | Folder | Isi |
 |---|---|
-| `references/` | `style` acuan rasa · `engine` isi adegan dan perintah · `characters` tokoh · `world` dunia · `camera-motion` kamera dan gerak · `audio` · `storyboard` · `script-voice` naskah dan suara · `text-thumbnail` · `checks` daftar cek |
+| `references/` | `style` acuan rasa · `engine` isi adegan dan perintah · `characters` tokoh · `world` dunia · `hd-3d` benda 3D halus, wajib · `camera-motion` kamera dan gerak · `audio` · `storyboard` · `script-voice` naskah dan suara · `text-thumbnail` · `checks` daftar cek |
 | `assets/reference-images/` | gambar acuan gaya, contoh cahaya istimewa, dan katalog semua ekspresi, pose, perlengkapan, properti, lokasi, cahaya, tekstur |
 | `assets/web/`, `assets/library/` | mesin, tekstur, huruf, dan pustaka tokoh (disalin ke proyek oleh `start.py`) |
 | `assets/template/` | film mini 6 shot berkomentar, titik mulai proyek baru |

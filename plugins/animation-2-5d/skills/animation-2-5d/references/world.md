@@ -1,5 +1,7 @@
 # Dunia: lokasi dan properti 3D
 
+**Semua benda harus HD sejak awal. Baca `hd-3d.md` dulu**; berkas ini menjelaskan lokasi dan alat dasarnya.
+
 Isi: [Set siap pakai](#set-siap-pakai) · [Properti](#properti-siap-pakai) · [Alat](#alat-membuat-benda) · [Benda baru](#benda-baru) · [Lokasi baru](#lokasi-baru) · [Aturan napak](#aturan-napak-dan-skala)
 
 Satuan meter. x ke kanan, y ke atas, z ke arah kamera. Jalan y = 0, trotoar y = 0,12.
@@ -41,9 +43,11 @@ Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp
 |---|---|
 | `S(tekstur, warna, kekasaran, { ns, m, em, ei, tr, ds })` | bahan. Tekstur: `aspal tanah paving plester beton genteng seng kayu rumput kulit` atau `''` polos. Warna mengalikan tekstur (putih = asli). `m` logam, `em`/`ei` menyala, `tr` tembus pandang |
 | `cat(warna)`, `baja(warna)`, `kaca`, `krom`, `karet`, `hitam` | bahan jadi |
-| `bx(l, t, d, meterPerUbin, sudutBulat)` | kotak; beri sudut bulat 0,01-0,05 supaya tepinya menangkap cahaya |
+| `bx(l, t, d, meterPerUbin, sudutBulat)` | kotak; tepinya otomatis sedikit bulat, beri 0,01-0,05 kalau mau lebih empuk |
 | `cy(rAtas, rBawah, t)`, `sp(r)`, `tor(r, tebal)`, `pl(l, t)` | tabung, bola, cincin, bidang |
-| `prof([[z, y], ...], lebar, sudut)` | siluet samping yang ditebalkan: badan mobil, sofa, atap |
+| `prof([[z, y], ...], lebar, sudut)` | siluet samping yang ditebalkan: sofa, atap, mobil di kejauhan. Sudutnya ditumpulkan sendiri |
+| `lembutkan(geometri)` | menghaluskan hasil `ExtrudeGeometry` buatan sendiri |
+| `halus`, `bubut`, `tabung`, `dahan` | benda lengkung dan makhluk hidup, di `smooth-tools.js` (lihat `hd-3d.md`) |
 | `papan('TEKS\nBARIS 2', px, px, latar, huruf, ukuran, { tepi, strip })` | bahan papan nama |
 | `add(bentuk, bahan, x, y, z, grup, [rx, ry, rz])` | taruh |
 | `G(x, y, z, grup)` | grup biasa (selalu tampil) · `pr('nama')` grup properti (tampil lewat world.p) |
