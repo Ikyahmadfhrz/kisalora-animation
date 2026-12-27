@@ -26,4 +26,4 @@ Nomor shot dan waktu, gambar, subtitle, narasi, satu kalimat apa yang terlihat, 
 - Tidak ada shot di bawah 2 detik selain satu deret cepat.
 
 ## Menanggapi masukan
-Ubah hanya yang diminta, lalu periksa shot tetangganya yang ikut terpengaruh. Untuk desain tokoh, kirim pratinjau pilihan (rambut A-D, motif 1-4) dalam satu lembar supaya tinggal ditunjuk. Kalau masukannya soal rasa ("kurang berkesan", "kaku"), cari penyebabnya di gambar (jarak terlalu longgar, semua orang diam, kamera tidak bereaksi) dan sebutkan apa yang diubah.
+Ubah hanya yang diminta, lalu periksa shot tetangganya yang ikut terpengaruh. Untuk desain tokoh, kirim pratinjau pilihan (3-4 gaya rambut, motif 1-4) dalam satu lembar supaya tinggal ditunjuk. Kalau masukannya soal rasa ("kurang berkesan", "kaku"), cari penyebabnya di gambar (jarak terlalu longgar, semua orang diam, kamera tidak bereaksi) dan sebutkan apa yang diubah.

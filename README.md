@@ -35,6 +35,15 @@ Selesai. Skill-nya ada di semua chat-mu, termasuk di HP. Kalau Claude bilang tid
 Pakai skill di https://github.com/fxrnands/kisalora-animation lalu bantu aku membuat short animasi.
 ```
 
+## Memperbarui
+
+Kalau ada perbaikan baru di repo ini, ambil versi terbarunya:
+
+- **Claude di web atau aplikasi desktop:** di halaman Plugins, buka marketplace `kisalora`, lalu pilih **Check for updates**. Nyalakan **Sync automatically** supaya berikutnya otomatis.
+- **Claude Code:** `/plugin marketplace update kisalora`
+
+Setelah itu mulai chat baru. Proyek film yang sudah jalan tetap memakai versi lamanya.
+
 ## Pakai
 
 Buka chat baru, lalu tulis:

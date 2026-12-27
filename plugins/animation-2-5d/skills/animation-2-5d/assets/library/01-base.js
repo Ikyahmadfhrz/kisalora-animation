@@ -582,13 +582,15 @@ const FACE = {
     }
 };
 const halfLid = (k)=>k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k;
-const eyeKind = (k, lid)=>lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
+const eyeKind = (k, lid)=>k === "none" ? k : lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
 const lidOf = (b)=>b === true ? 1 : Number(b) || 0;
 const eye = (p, kind, x, ey, u, side, look, skin)=>{
     const lx = x + look * 3 * u, lw = 3.8 * u;
     switch(kind){
         case "dot":
             p.ell(lx, ey, 3.8 * u, 5.5 * u, INK, 0);
+            break;
+        case "none":
             break;
         case "small":
             p.ell(lx, ey, 3 * u, 4.4 * u, INK, 0);
@@ -801,6 +803,7 @@ const faceFront = (p, cx, cy, W, expr, facing, look, lid, brim, skin, moustache,
         const x = fx + side * ex;
         const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
         eye(p, kind, x, ey, u, side, look, skin);
+        if (!F.brow) continue;
         const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
         if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
         else taper(p, [
@@ -829,7 +832,7 @@ const faceSide = (p, hx, hy, W, expr, lid, brim, skin, moustache, stout = false)
     const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
     const kind = eyeKind(F.eye[1], lid);
     eye(p, kind, ex, ey, u, 1, 0.6, skin);
-    const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
+    const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow || [0, 0];
     if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else taper(p, [
         ex + 8 * u,

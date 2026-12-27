@@ -27,11 +27,12 @@ Penggunanya biasanya bukan programmer dan belum pernah membuat animasi. **Kamu y
 
 Sesudah storyboard disetujui, kerjakan sampai jadi tanpa bertanya lagi.
 
-## Empat hal yang menjaga gaya
+## Lima hal yang menjaga gaya
 1. **Mesin tidak diubah.** `main.js`, `lighting.js`, `director.js`, `motion.js`, `world-tools.js`, `smooth-tools.js`, `world-sets.js`, dan `render.html` memegang garis, cahaya, bayangan, blur, dan subtitle. Per film yang ditulis hanya `story.js`, `world.js`, `cast.js`, dan berkas suara/teks. Menulis mesin sendiri dari nol, atau memakai generator gambar, pasti menghasilkan gaya lain.
 2. **Lihat acuannya.** Buka `assets/reference-images/style-1.jpg` dan `style-2.jpg` sebelum merancang, lalu bandingkan hasil rendermu dengannya. Kekayaan latarnya harus setara. Untuk 3-6 shot terpenting, pakai cahaya istimewa seperti di `assets/reference-images/special-shots.jpg` (lantai memantul, udara bercahaya, lampu berpendar).
 3. **Lihat hasilmu sendiri.** Kode yang jalan belum tentu gambar yang benar. Render, buka gambarnya, perbaiki, baru kirim.
 4. **Semua benda 3D HD sejak percobaan pertama, tanpa menunggu diminta.** Pengguna tidak boleh pernah melihat benda low poly, termasuk di storyboard dan pratinjau. Baca `references/hd-3d.md` sebelum membuat benda apa pun. Hewan, buah, kendaraan, dan benda lengkung dibuat dengan `smooth-tools.js`, bukan bola, tabung, dan kotak yang ditumpuk. Setiap gambar yang akan dikirim harus lolos `node tools/render.mjs --periksa-3d` (tulisannya "3D halus: tidak ada benda low poly"), lalu benda utamanya dilihat dari dekat dengan mata sendiri.
+5. **Setiap orang digambar sungguhan sejak lembar pemeran pertama, tanpa menunggu diminta.** Rambutnya utuh dan wajar seperti rambut orang, tidak ada yang kembar, topinya duduk di kepala seperti topi asli, tangisannya memakai `expr: 'nangis'`. Baca "Rambut, topi, dan muka: aturan wajib" di `references/characters.md`. Peringatan "Rambut kembar" dari `build.mjs` diperbaiki sebelum storyboard dikirim.
 
 ## Tahap 1. Naskah dan suara
 Baca `references/script-voice.md` (kalau skill `naskah-kisalora` terpasang, tulis naskahnya dengan skill itu). Beri dua versi naskah yang siap disalin, perkiraan detiknya, mana yang kamu sarankan, dan setelan suaranya. Setelah satu dipilih, beri petunjuk membuat suaranya (ada di berkas yang sama), lalu berhenti sampai berkas suaranya datang.
