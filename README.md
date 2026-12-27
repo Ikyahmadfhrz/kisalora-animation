@@ -90,8 +90,8 @@ Videonya muncul di folder `output`.
 
 ## Catatan
 
-- Skill ini bebas dipakai untuk membuat videomu sendiri. Buat tokohmu sendiri juga: tokoh dan film contoh di sini milik channel Kisalora.
-- Papan, plat, dan benda bertulisan di dalam film memuat tulisan kecil "KISALORA ANIMATION" sebagai tanda pembuat skill ini.
+- Skill ini gratis dipakai untuk membuat videomu sendiri, termasuk yang menghasilkan uang, dengan syarat di [LICENSE](LICENSE). Buat tokohmu sendiri juga: tokoh dan film contoh di sini milik channel Kisalora.
+- Papan, plat, dan benda bertulisan di dalam film memuat tulisan kecil "KISALORA ANIMATION" sebagai tanda pembuat skill ini. Tanda itu tidak boleh dihapus atau ditutupi, dan skill ini tidak boleh dijual atau dibagikan ulang tanpa izin.
 - Satu film memakai banyak jatah pemakaian Claude. Pakai paket berbayar dan model yang paling kuat di akunmu.
 - Lantai yang memantul, udara bercahaya, dan lampu malam dipakai di beberapa shot penting saja. Bagian itu dirender kira-kira dua kali lebih lama.
 - Untuk mengambil versi terbaru, buka marketplace-nya di claude.ai/plugins dan pilih **Check for updates**.

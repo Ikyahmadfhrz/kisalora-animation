@@ -1,3 +1,7 @@
+# Lisensi skill
+
+Hak cipta (c) 2026 Kisalora. Gratis dipakai untuk membuat video, termasuk yang menghasilkan uang. Tanda KISALORA ANIMATION, dan kode yang memasangnya, tidak boleh dihapus, dimatikan, diganti, atau sengaja ditutupi. Skill ini tidak boleh dijual atau dibagikan ulang tanpa izin tertulis. Teks lengkap dan cara meminta izin: https://github.com/fxrnands/kisalora-animation/blob/main/LICENSE
+
 # Lisensi bahan pihak ketiga
 
 | Bahan | Dipakai untuk | Asal | Lisensi |
