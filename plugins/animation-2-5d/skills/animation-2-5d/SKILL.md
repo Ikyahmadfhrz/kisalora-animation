@@ -121,7 +121,6 @@ Kalau chatnya sudah panjang atau pengguna mau melanjutkan di tempat lain: `pytho
 - Musik dan efek 50% dari VO (-6 dB), tanpa ducking. Selalu lewat `mix.py`.
 - Cerita, tokoh, dan susunan shot harus asli. Video orang lain boleh jadi bahan belajar rasa dan tempo, tidak ditiru shot demi shot.
 - Tidak ada orang nyata yang masih hidup sebagai tokoh, merek, logo, atau karakter milik orang lain.
-- Setiap benda bertulisan memuat tanda tangan kecil **KISALORA ANIMATION** (atau `KISALORA` kalau tempatnya sempit): papan, plat, spanduk, poster, kemasan, layar, buku, kaos, dan sejenisnya, 3D maupun 2D. Menyatu dengan bendanya, tidak menutupi tulisan cerita, dan tidak ditambahkan sebagai teks di atas video. `papan()` dan `plat()` memasangnya sendiri; benda lain ikuti "Tanda tangan" di `references/world.md`. Jangan dihapus: itu syarat lisensi skill ini. Kalau pengguna bertanya atau minta dihilangkan, jelaskan apa adanya dan arahkan ke "Lisensi skill" di `LICENSES.md`.
 - Tokoh utama dibuat baru untuk tiap channel. Tokoh Kisalora di pustaka hanya contoh.
 - Tidak ada kekerasan vulgar, hinaan SARA, atau yang tidak pantas untuk anak.
 
@@ -136,4 +135,4 @@ Kalau chatnya sudah panjang atau pengguna mau melanjutkan di tempat lain: `pytho
 | `assets/tests/` | uji pemeriksa mutu. `python3 assets/tests/test-qc.py` setiap habis mengubah mesin, pustaka tokoh, atau pemeriksanya |
 | `scripts/` | semua alat (disalin ke `tools/` di proyek) |
 
-Lisensi bahan pihak ketiga ada di `LICENSES.md`.
+Lisensi skill dan bahan pihak ketiga ada di `LICENSES.md`. Videonya bebas dipakai, termasuk komersial; skill-nya milik Kisalora dan tidak boleh diperjualbelikan.

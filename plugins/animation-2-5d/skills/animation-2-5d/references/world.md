@@ -37,7 +37,7 @@ Dari `ruangan()`: `meja` (daun meja y 0,745) · `kursiK0..kursiK3` (dudukan y 0,
 Satu nama = satu benda. Butuh dua gerobak? Buat dua grup (`pr('gerobak2')`) atau pakai `ant` untuk kendaraan.
 
 ## Alat membuat benda
-Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp, tor, prof, pl, papan, plat, cv, tanda, G, gab, pr, roda, kartu, pohon, semak, rumput, palem, gunduk, batu, lantai, jendela, tiang, kabel, PI, rnd } = A;`
+Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp, tor, prof, pl, papan, plat, cv, G, gab, pr, roda, kartu, pohon, semak, rumput, palem, gunduk, batu, lantai, jendela, tiang, kabel, PI, rnd } = A;`
 
 | Alat | Guna |
 |---|---|
@@ -48,8 +48,8 @@ Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp
 | `prof([[z, y], ...], lebar, sudut)` | siluet samping yang ditebalkan: sofa, atap, mobil di kejauhan. Sudutnya ditumpulkan sendiri |
 | `lembutkan(geometri)` | menghaluskan hasil `ExtrudeGeometry` buatan sendiri |
 | `halus`, `bubut`, `tabung`, `dahan` | benda lengkung dan makhluk hidup, di `smooth-tools.js` (lihat `hd-3d.md`) |
-| `papan('TEKS\nBARIS 2', px, px, latar, huruf, ukuran, { tepi, strip })` | bahan papan nama. Tanda KISALORA ANIMATION di tepi bawah dipasang otomatis |
-| `cv(px, px, (g) => {...})`, `tanda(g, x, y, ukuran, warna, lebarMaks)` | tekstur gambar sendiri, dan tanda Kisalora di dalamnya |
+| `papan('TEKS\nBARIS 2', px, px, latar, huruf, ukuran, { tepi, strip })` | bahan papan nama |
+| `cv(px, px, (g) => {...})` | tekstur gambar sendiri: poster, kemasan, layar, kalender |
 | `add(bentuk, bahan, x, y, z, grup, [rx, ry, rz])` | taruh |
 | `G(x, y, z, grup)` | grup biasa (selalu tampil) · `pr('nama')` grup properti (tampil lewat world.p) |
 | `gab(grup)` | gabungkan bagian diam supaya cepat. Panggil sebelum menambah bagian yang bergerak atau bertulisan |
@@ -63,13 +63,6 @@ for (const a of [-1, 1]) for (const b of [-1, 1]) add(bx(0.06, 0.7, 0.06, 1), S(
 gab(g);
 const s = add(pl(0.5, 0.2), papan('TUTUP', 512, 200, '#c9342c', '#fff3d6', 120), 0, 0.5, 0.31, g);  // tulisan sesudah gab
 ```
-### Tanda tangan
-Setiap benda bertulisan memuat **KISALORA ANIMATION** berukuran kecil, seperti nama percetakan di pojok spanduk.
-- `papan()` dan `plat()` sudah memasangnya sendiri. Sisakan sedikit ruang di bawah tulisannya: ukuran huruf satu baris paling besar 0,65 x tinggi papan.
-- Tekstur `cv()` yang bertulisan (poster, kemasan, layar, kalender): panggil `tanda(g, x, y, ukuran, warna, lebarMaks)` sesudah tulisan lain. Ukuran sekitar 4-8% tinggi gambarnya, warnanya sama dengan tulisan di benda itu.
-- Benda 2D di `cast.js` (kaos, kardus, kartu, buku): `txt(p, 'KISALORA', x, y, ukuran, warna)`, kecil, di tepi benda.
-- Benda tanpa tulisan tidak perlu ditempeli.
-
 Bagian yang bergerak: simpan grupnya, lalu putar di `tiap((s) => { daun.rotation.y = s.pintuRumah || 0; })`.
 
 Supaya tidak terlihat seperti kotak mainan: sudut dibulatkan, minimal dua bahan, sedikit perbedaan warna antarbagian, dan satu detail yang bercerita (tutup panci, stiker, kabel, noda).
