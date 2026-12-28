@@ -104,6 +104,36 @@ Aturan gambar supaya menyatu:
 4. Benda di tangan harus melewati titik tangan (x, y), supaya benar-benar terpegang.
 5. Buat juga tampak belakangnya kalau tokohnya pernah membelakangi kamera.
 
+## Orang bersendi: `rig()`
+`m()` cocok untuk orang di latar dan pose sederhana. Orang yang berakting, memegang sesuatu, menyender, atau tampil dekat memakai `rig()` dari `director.js`: baju, rambut, topi, dan mukanya sama, tapi pinggul, dada, bahu, siku, lutut, leher, dan matanya bergerak sendiri-sendiri. Contoh jadi: `assets/tests/fixed-story.js`.
+```js
+const DIAM = { expr: 'santai' }, HP = { expr: 'kepo', tR: [552, 626, 1, 146, 716], hr: 'hpB', headTilt: 7, nd: 15 }, LANGIT = { expr: 'tatapAtas', headTilt: -8, nd: -12, bb: -3 };
+act: [rig(s, NANDA, pz(s, [[0, DIAM], [1.2, HP], [3.4, LANGIT, 0.6]]), [0.6, 0.12, -6], 1, { yaw: 0 })]
+```
+`pz(s, [[0, POSE], [detik, POSE, lama]])` memindahkan pose dengan urutan yang wajar: kepala dulu, lalu badan, tangan paling akhir. Napas, kedip, dan pindah tumpuan jalan sendiri; `hid: 0` mematikannya.
+
+| Isi pose | Arti |
+|---|---|
+| `tL`, `tR` | `[X, Y, depan, siku ke samping, siku Y]` di kanvas 1000 x 1000. `depan` 1 = lengan di depan badan. Bahu di X 500 +/- 82, Y 566; bibir sekitar 500, 480; tangan lurus ke bawah 604, 712 |
+| `px`, `py`, `ba`, `bb` | pinggul geser, pinggul turun, badan berputar dari pinggul, dada membalik. Untuk berdiri santai `bb` berlawanan arah dengan `ba` |
+| `headTilt`, `nd`, `gv`, `nk`, `nf` | kepala miring, muka turun/naik, kacamata ikut naik/turun, leher, bahu naik |
+| `ikut` 0..1 | kamera bergeser, badannya diam, mata dan mukanya mengikuti kamera |
+| `jln`, `ljk`, `lat` | fase langkah, tinggi langkah, arah jalan di layar (-1 kiri, 1 kanan) |
+| `lengan: 'pendek'` | kaos lengan pendek (di objek tokohnya) |
+
+Menyender ke mobil, tembok, atau pagar: `rig(s, NANDA, pose, p, 1, { yaw, lk: SENDER, maju: 0.16 })`. `lk` mendorong pinggul, dada, dan kepala ke belakang; `maju` membuatnya digambar di depan benda itu tanpa memindahkan orangnya.
+
+Benda 3D di tangan atau bibir selalu ditempel dengan hitungan, bukan dikira-kira: `titikKartu(p, yaw, X, Y, d, skala, lk)` mengubah titik kanvas jadi titik dunia, dan `bibir(pose)` memberi titik bibirnya (ikut kepala yang menoleh dan miring). `d` = jarak ke depan kartu, minimal 0,03.
+
+### Tangan, lengan, dan muka: aturan wajib
+- Tangan kosong = bulatan biasa. Tidak ada telapak terbuka berjari kecuali ceritanya butuh.
+- Bawaannya dua tangan lurus ke bawah. Bertolak pinggang hanya untuk marah atau sombong, dan tidak dua shot berturut-turut.
+- Tiap shot di atas 3 detik punya kegiatan: melihat HP lalu menatap langit, membetulkan kacamata, memindahkan tumpuan. Gerakannya punya alasan di cerita.
+- Lengan yang diangkat digambar di depan baju, dan bahu, lengan baju, siku, lengan bawah, serta tangannya semua terlihat. Siku keluar dari badan, sudutnya minimal 15 derajat. Baju gelap tetap punya garis tepi yang lebih terang.
+- Mulut selalu ada. Satu-satunya pengecualian: ada benda di bibir.
+- Sedih yang ditahan: `expr: 'jaim', f0: 'airDikit', pj: 0..1` = muka datar dengan satu tetes air mata (`pj` = sejauh mana tetesnya turun). `nangis` untuk tangisan yang memang meledak.
+- Gambar dekat tangan: lengannya menyambung ke bahu atau terpotong tepi layar. Tidak pernah berhenti di tengah layar.
+
 ### Rambut baru
 Tiru `RB.B` di `library/08-hair.js`. `d` = bentuk dasar yang menutup seluruh batok kepala; `l` = daftar gumpal `lok(akarX, akarY, ujungX, ujungY, lebar, lengkung)` yang semua akarnya dekat pusar (0, -140) dan ujungnya mengikuti arah sisiran. Urutannya dari belakang ke depan. Sediakan `depan(f)` dan `blk()`. Poni berhenti di atas alis (y -20 relatif ke pusat kepala). Contoh lain di `library/10-hair-hats.js`. Untuk perempuan: `hat: 'hijab'`, bob, cepol, dan sanggul sudah siap; rambut panjang lain digambar di `h0` (di balik kepala) + `h1` (poni). `tutup: 1` = telinganya tertutup rambut.
 

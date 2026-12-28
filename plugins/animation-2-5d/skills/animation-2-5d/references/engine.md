@@ -43,6 +43,8 @@ Kalau mesin memang harus diperbaiki, ubah di proyek itu saja dan bandingkan bebe
 | `s`, `sx`, `sy` | skala; sx/sy untuk gepeng dan mulur (jaga 0,8-1,2) |
 | `roll`, `yaw`, `pitch` | putaran (radian). Tanpa yaw kartu selalu menghadap kamera |
 | `order` | urutan gambar: 2 orang, 5 tangan depan, 6 efek, 7 tulisan |
+| `lk: SENDER` | orang menyender: pinggul, dada, dan kepala terdorong ke belakang (meter), kakinya tetap |
+| `maju: 0.16` | digambar seolah 16 cm lebih dekat ke kamera, tanpa memindahkan orangnya. Untuk orang yang menempel ke benda 3D |
 | `blob: false`, `shadow: false` | tanpa bayangan kontak / bayangan matahari (pengendara motor, tulisan) |
 | `datar: 1` | tidak kena cahaya. `atas: 1` = selalu di depan benda 3D |
 | `alpha`, `tint`, `garis` (0 = tanpa garis luar), `isi` (0 = tanpa volume), `px` (ketajaman paksa) | |
@@ -92,6 +94,8 @@ export const { SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } = film
 |---|---|
 | `node tools/build.mjs` | wajib setiap habis mengubah kode: gabung, cek sintaks, hitung semua frame, tangkap salah ketik pose/ekspresi/perlengkapan |
 | `node tools/render.mjs --cek 12,40,88-120 [--langkah 3] [--ukuran penuh]` | gambar contoh ke `check/` |
+| tambah `--tajam` | tanpa blur gerak, untuk memeriksa tangan dan muka di tengah gerakan |
+| `python3 tools/qc.py`, `node tools/collide.mjs 1` | gerbang mutu dan pemeriksa tabrakan (`checks.md`) |
 | `node tools/render.mjs --adegan THUMB` | adegan luar film, hasil PNG |
 | `python3 tools/sheet.py check/sheet.jpg check 0-240 4` | satukan untuk dilihat |
 | `node tools/render.mjs --cek --ukuran kecil --polos --ke check/small` lalu `python3 tools/motion.py check/small` | cek gerak seluruh film |

@@ -12,6 +12,11 @@ if '--proyek' in sys.argv:
             if p.is_file() and not buang&set(p.parts) and not (p.suffix=='.wav' and p.name in('final.wav','mix_raw.wav','music.wav','sfx.wav')): z.write(p,f'{nama}-project/{p.as_posix()}')
     print(f'{Z}: {Z.stat().st_size/1e6:.1f} MB. Lanjutkan di tempat lain: ekstrak, lalu node tools/build.mjs; suara dibuat ulang dengan audio.py dan tools/mix.py'); sys.exit()
 r=subprocess.run(['node','tools/build.mjs']); r.returncode and sys.exit(1)
+# gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --paksa hanya kalau pemilik film sendiri yang memintanya
+sys.path.insert(0,'tools'); from qc import kurang
+K=kurang()
+if K and '--paksa' not in sys.argv: sys.exit('✗ Belum boleh dibungkus:\n  '+'\n  '.join(K[:20]))
+if K: print('! Dibungkus dengan --paksa walau QC belum lolos. Beri tahu pemilik film apa yang belum beres:\n  '+'\n  '.join(K[:20]))
 F=json.load(open('film.json',encoding='utf-8')); nama=F['nama']; Z=Path(f'output/{nama}-render.zip'); Path('output').mkdir(exist_ok=True)
 for p,k in(('final.wav','jalankan audio.py lalu tools/mix.py'),('web/subs.json','jalankan tools/subs.py')):
     if not Path(p).exists(): sys.exit(f'{p} belum ada: {k}')

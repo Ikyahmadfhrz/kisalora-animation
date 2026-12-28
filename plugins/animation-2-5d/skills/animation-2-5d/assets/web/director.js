@@ -2,6 +2,8 @@
 // story.js mengimpor dari sini, menulis adegan N, lalu memanggil film({...}). Semua nilai fungsi murni dari nomor frame, jadi hasil render selalu sama.
 import { M, clamp, lerp, lerp3, ramp } from './motion.js';
 import { SIANG } from './lighting.js';
+import { SENDER, lengkung, keKanvas } from './rig.js';
+export { SENDER, lengkung, keKanvas };
 export { M, clamp, lerp, lerp3, ramp };
 export const R = Math.PI / 180;
 export const PI = Math.PI;
@@ -10,6 +12,24 @@ export const { sin, cos, abs, exp } = Math;
 export const sm = M.smooth;
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /** acak tetap 0..1 dari nomor i dan benih k */ export const rn = (i, k = 1) => { const v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+// ---------- orang bersendi (manRig) ----------
+/** pose dasar: berdiri santai, dua tangan lurus ke bawah. Pose lain ditulis { ...BERDIRI, yangBerubah } */
+export const BERDIRI = { tL: [396, 712, 0, 98, 640], tR: [604, 712, 0, 98, 640], px: 0, py: 0, ba: 0, bb: 0, nf: 0, nk: 0, headTilt: 0, nd: 0, gv: 0, look: 0, facing: 0, ikut: 0 };
+const KEP = new Set(['headTilt', 'nd', 'look', 'facing', 'gv', 'ikut', 'nk', 'expr', 'blink']), TGN = new Set(['tL', 'tR', 'hr_', 'ra', 'rp', 'hr', 'hl']), hls = (t) => { const x = clamp(t); return x * x * (3 - 2 * x); };
+const cmp = (a, b, k) => (Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => (i === 2 ? (k > 0.4 ? b[2] : v) : v + (b[i] - v) * k)) : typeof a === 'number' && typeof b === 'number' ? a + (b - a) * k : k > 0.5 ? b : a);
+/** pindah pose: pz(s, [[0, POSE1], [detik, POSE2, lama], ...]). Kepala duluan, lalu badan, tangan paling akhir */
+export const pz = (s, L) => { let P = L[0][1]; for (const [t, Q, d = 0.5] of L.slice(1)) { if (s <= t) continue; const kt = hls((s - t) / (d * 0.85)), kb = hls((s - t - 0.05) / d), kh = hls((s - t - 0.09) / d), r = {}; for (const n of new Set([...Object.keys(P), ...Object.keys(Q)])) r[n] = cmp(P[n], Q[n], KEP.has(n) ? kt : TGN.has(n) ? kh : kb); P = r; } return P; };
+const rapi = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 100) / 100 : Array.isArray(v) && typeof v[0] === 'number' ? v.map((x) => Math.round(x * 10) / 10) : v]));
+/** orang bersendi: rig(s, TOKOH, pose, [x, y, z], skala, opsi kartu). Telapak dan tangan yang bertumpu diam di tempatnya; napas, pinggul, dada, kepala, dan kedip bergerak sendiri. hid: 0 = diam total.
+    Opsi kartu: lk: SENDER = menyender ke benda di belakangnya · maju: 0.16 = digambar di depan benda yang disender · ikut di pose = 1: badan diam, matanya mengikuti kamera */
+export const rig = (s, tokoh, pose = {}, p = [0, 0, 0], sk = 1, ex = {}) => { const g = pose.hid ?? 1, r = { ...tokoh, blink: ((s + 0.9) % 2.7 + 2.7) % 2.7 < 0.11 ? 1 : 0, ...BERDIRI, ...pose }; r.nf += g * 2.6 * sin(s * 2.1); r.px += g * 4 * sin(s * 0.95 + 0.4); r.ba += g * 0.7 * sin(s * 0.95 + 0.2); r.bb -= g * 1.3 * sin(s * 0.95 + 0.7); r.headTilt += g * 1.7 * sin(s * 1.13); for (const n of ['hid', 'na', 'L', 'R', 'L2', 'R2']) delete r[n]; return A('manRig', rapi(r), p, { s: sk, ...ex }); };
+/** letak dunia dari titik (X, Y) di kanvas orang bersendi, untuk menempelkan benda 3D ke tangan atau bibirnya. yaw harus sama dengan opsi kartu yaw. d = maju dari kartu (meter) */
+export const titikKartu = (p, yaw, X, Y, d = 0, sk = 1, lk = null) => { const a = (X - 500) * U * sk, b = (975 - Y) * U * sk + 0.03 * sk, D = lk ? lengkung(b, lk) : 0; return [p[0] + a * cos(yaw) + d * sin(yaw), p[1] + b, p[2] - a * sin(yaw) + d * cos(yaw) - D]; };
+/** titik bibir di kanvas, ikut menoleh, menunduk, dan miringnya kepala dan badan */
+export const bibir = (o) => keKanvas(o, 'kepala', [500 + 28 * (o.facing || 0), 476 + (o.nd || 0)]);
+/** badan diam: kartunya cuma ikut 55% arah kamera, sisanya dikerjakan mata dan arah muka */
+const siapRig = (a, C) => { if (a.fn !== 'manRig' || !a.o.ikut) return a; const y = Math.atan2(C.pos[0] - a.p[0], C.pos[2] - a.p[2]), b = abs(y) > PI / 2 ? PI * Math.sign(y) : 0, u = sin(y - b), i = a.o.ikut; return { ...a, ex: { ...a.ex, yaw: a.ex.yaw ?? Math.round((b + 0.55 * (y - b)) * 1e4) / 1e4 }, o: a.o.back ? a.o : { ...a.o, look: Math.round(clamp((a.o.look || 0) + 3.4 * i * u, -1.7, 1.7) * 100) / 100, facing: Math.round(clamp((a.o.facing || 0) - 0.5 * i * u, -1, 1) * 100) / 100 } }; };
 
 // ---------- keadaan frame yang sedang dihitung ----------
 /** F nomor frame, KI nomor pemeran, SA benih gerak shot, WK detik tambahan untuk ikut()/manggut() saat timelapse */
@@ -98,7 +118,7 @@ export const film = ({ TOTAL, ST, TR = {}, N, cahaya = SIANG, loop, benih = {}, 
   const dep = (f, p) => { const c = lintas(f), n = dist(c.look, c.pos); return Math.max(0.4, c.pos.reduce((v, x, i) => v + (p[i] - x) * (c.look[i] - x) / n, 0)); };
   const dofAt = (f) => { const g = get(f); return { focus: dep(f, g.foc), aperture: g.ap, maxblur: 0.011 }; };
   const worldAt = (f) => { const g = get(f); return { t: 30 + w(g.S, f) / 30, lk: 0, ...g.world }; };
-  const actorsAt = (f, T) => { const g = get(f), C = g.cam, L = lightFor(0, f), dx = C.look[0] - C.pos[0], dz = C.look[2] - C.pos[2], n = Math.hypot(dx, dz) || 1, si = (cos(L.az * R) * -dz + sin(L.az * R) * dx) / n > 0 ? 1 : -1; return g.act.map((a) => { const px = a.ex.px || tajam(dist(C.pos, [a.p[0], a.p[1] + 1, a.p[2]]), C.fov, a.ex.s || 1); return { sisi: si, ...a.ex, px, key: a.fn + JSON.stringify(a.o) + si + (a.ex.garis ?? '') + (a.ex.isi ?? ''), draw: (q_) => T[a.fn](q_, a.o), x: a.p[0], y: a.p[1], z: a.p[2] }; }); };
+  const actorsAt = (f, T) => { const g = get(f), C = g.cam, L = lightFor(0, f), dx = C.look[0] - C.pos[0], dz = C.look[2] - C.pos[2], n = Math.hypot(dx, dz) || 1, si = (cos(L.az * R) * -dz + sin(L.az * R) * dx) / n > 0 ? 1 : -1; return g.act.map((a0) => { const a = siapRig(a0, C), px = a.ex.px || tajam(dist(C.pos, [a.p[0], a.p[1] + 1, a.p[2]]), C.fov, a.ex.s || 1); return { sisi: si, ...a.ex, px, key: a.fn + JSON.stringify(a.o) + si + (a.ex.garis ?? '') + (a.ex.isi ?? ''), draw: (q_) => T[a.fn](q_, a.o), x: a.p[0], y: a.p[1], z: a.p[2] }; }); };
   if (typeof window !== 'undefined') Object.assign(window, { SHOTS, ADEGAN: LAIN.map((s) => s.id) });
   return { TOTAL, SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt };
 };

@@ -27,12 +27,13 @@ Penggunanya biasanya bukan programmer dan belum pernah membuat animasi. **Kamu y
 
 Sesudah storyboard disetujui, kerjakan sampai jadi tanpa bertanya lagi.
 
-## Lima hal yang menjaga gaya
-1. **Mesin tidak diubah.** `main.js`, `lighting.js`, `director.js`, `motion.js`, `world-tools.js`, `smooth-tools.js`, `world-sets.js`, dan `render.html` memegang garis, cahaya, bayangan, blur, dan subtitle. Per film yang ditulis hanya `story.js`, `world.js`, `cast.js`, dan berkas suara/teks. Menulis mesin sendiri dari nol, atau memakai generator gambar, pasti menghasilkan gaya lain.
+## Enam hal yang menjaga gaya
+1. **Mesin tidak diubah.** `main.js`, `lighting.js`, `director.js`, `rig.js`, `motion.js`, `world-tools.js`, `smooth-tools.js`, `world-sets.js`, dan `render.html` memegang garis, cahaya, bayangan, blur, dan subtitle. Per film yang ditulis hanya `story.js`, `world.js`, `cast.js`, dan berkas suara/teks. Menulis mesin sendiri dari nol, atau memakai generator gambar, pasti menghasilkan gaya lain.
 2. **Lihat acuannya.** Buka `assets/reference-images/style-1.jpg` dan `style-2.jpg` sebelum merancang, lalu bandingkan hasil rendermu dengannya. Kekayaan latarnya harus setara. Untuk 3-6 shot terpenting, pakai cahaya istimewa seperti di `assets/reference-images/special-shots.jpg` (lantai memantul, udara bercahaya, lampu berpendar).
 3. **Lihat hasilmu sendiri.** Kode yang jalan belum tentu gambar yang benar. Render, buka gambarnya, perbaiki, baru kirim.
 4. **Semua benda 3D HD sejak percobaan pertama, tanpa menunggu diminta.** Pengguna tidak boleh pernah melihat benda low poly, termasuk di storyboard dan pratinjau. Baca `references/hd-3d.md` sebelum membuat benda apa pun. Hewan, buah, kendaraan, dan benda lengkung dibuat dengan `smooth-tools.js`, bukan bola, tabung, dan kotak yang ditumpuk. Setiap gambar yang akan dikirim harus lolos `node tools/render.mjs --periksa-3d` (tulisannya "3D halus: tidak ada benda low poly"), lalu benda utamanya dilihat dari dekat dengan mata sendiri.
-5. **Setiap orang digambar sungguhan sejak lembar pemeran pertama, tanpa menunggu diminta.** Rambutnya utuh dan wajar seperti rambut orang, tidak ada yang kembar, topinya duduk di kepala seperti topi asli, tangisannya memakai `expr: 'nangis'`. Baca "Rambut, topi, dan muka: aturan wajib" di `references/characters.md`. Peringatan "Rambut kembar" dari `build.mjs` diperbaiki sebelum storyboard dikirim.
+5. **Setiap orang digambar sungguhan sejak lembar pemeran pertama, tanpa menunggu diminta.** Rambutnya utuh dan wajar seperti rambut orang, tidak ada yang kembar, topinya duduk di kepala seperti topi asli, tangisannya memakai `expr: 'nangis'`, sedih yang ditahan cukup muka jaim dengan satu tetes air mata. Baca "Rambut, topi, dan muka: aturan wajib" di `references/characters.md`. Peringatan "Rambut kembar" dari `build.mjs` diperbaiki sebelum storyboard dikirim.
+6. **Cacat ditemukan olehmu, bukan oleh pemilik film.** Berlaku untuk semua konsep: komedi, horor, cerita sehari-hari, klip lagu, sinematik. Buka `assets/reference-images/wrong-vs-right.jpg` sebelum menulis pose pertama. Tiap kali beberapa shot selesai jalankan `python3 tools/qc.py --cepat`, dan sebelum membungkus jalankan `python3 tools/qc.py`, buka semua lembar gambarnya, lalu isi `check/review.md`. Menulis "ok" tanpa membuka gambarnya sama dengan berbohong ke pemilik film. Setiap QC diulang, gambarnya dilihat lagi dan catatannya ditulis baru, bukan disalin dari yang lama. `pack.py` menolak film yang belum lolos. Yang ditolak bukan untuk diakali: `--paksa` hanya kalau pemilik film sendiri yang memintanya.
 
 ## Tahap 1. Naskah dan suara
 Baca `references/script-voice.md` (kalau skill `naskah-kisalora` terpasang, tulis naskahnya dengan skill itu). Beri dua versi naskah yang siap disalin, perkiraan detiknya, mana yang kamu sarankan, dan setelan suaranya. Setelah satu dipilih, beri petunjuk membuat suaranya (ada di berkas yang sama), lalu berhenti sampai berkas suaranya datang.
@@ -54,11 +55,12 @@ Baca `references/storyboard.md`, `style.md`, `characters.md`, `engine.md`, `worl
 Tulis adegannya di `web/story.js`, lokasinya di `web/world.js`, benda dan baju baru di `cast.js`, isi `board.json`, lalu:
 ```bash
 node tools/build.mjs && python3 tools/storyboard.py       # output/storyboard/*.jpg + pdf
+python3 tools/qc.py --cepat                                # pose, tabrakan, low poly. Temuan "diam" boleh ditunda ke tahap 4, sisanya harus bersih
 ```
 Kirim lembar pemeran dan storyboard. **Tunggu persetujuan.** Beri tahu pengguna bahwa ia cukup menulis "lanjut", atau menyebut nomor panel dan apa yang terasa salah. Mengubah cerita di tahap ini murah; setelah dianimasikan mahal.
 
 ## Tahap 4. Animasi
-Baca `references/camera-motion.md`. Lengkapi setiap adegan: ancang-ancang, aksi, kelewatan, reda; akting seluruh badan yang terbaca tanpa suara; jeda setelah punchline; kamera yang beralasan; transisi `TR`; gerak kecil di latar. Kerjakan per 5-8 shot: `build.mjs`, `render.mjs --cek a-b --langkah 3`, `sheet.py`, lihat, perbaiki.
+Baca `references/camera-motion.md`. Lengkapi setiap adegan: ancang-ancang, aksi, kelewatan, reda; akting seluruh badan yang terbaca tanpa suara; jeda setelah punchline; kamera yang beralasan; transisi `TR`; gerak kecil di latar. Orang yang memegang, menyender, menunjuk, berjalan masuk, atau tampil dekat memakai orang bersendi `rig()` (`references/characters.md`). Kerjakan per 5-8 shot: `build.mjs`, `qc.py --cepat`, `render.mjs --cek a-b --langkah 3 --tajam`, `sheet.py`, lihat, perbaiki.
 
 Kalau filmnya cocok berputar, buat shot penutup yang menyambung ke shot pertama (`loop`).
 
@@ -71,13 +73,19 @@ python3 tools/subs.py                               # setelah kata kunci diberi 
 ```
 
 ## Tahap 6. Cek, thumbnail, dan video
-Jalankan daftar di `references/checks.md`, lalu buat thumbnail:
+Pemilik film tidak perlu menunggu pratinjau. Yang dicek adalah gambar diam, frame demi frame, lalu langsung versi akhirnya 30 fps:
+```bash
+python3 tools/qc.py                # periksa semua frame, buat check/qc/lihat-*.jpg dan check/review.md
+# buka SEMUA lembarnya satu per satu, isi check/review.md per shot, perbaiki yang cacat, ulangi sampai bersih
+python3 tools/qc.py --status       # harus menulis: QC lolos, boleh dibungkus
+```
+Sisanya ada di daftar `references/checks.md`. Lalu buat thumbnail:
 ```bash
 node tools/render.mjs --adegan THUMB --ukuran penuh && python3 tools/thumb.py
 ```
 Videonya bergantung pada tempat kerja yang disebut `setup.py`:
 
-**Komputer pengguna.** Render langsung di sana, tidak perlu ZIP: `node tools/render.mjs --pratinjau`, lihat hasilnya, lalu `node tools/render.mjs`. Sebutkan lokasi berkas MP4-nya.
+**Komputer pengguna.** Render langsung di sana, tidak perlu ZIP: sesudah QC lolos, `node tools/render.mjs`. Pratinjau (`--pratinjau`) hanya kalau diminta. Sebutkan lokasi berkas MP4-nya.
 
 **Awan.** Jangan merender film penuh; tanpa GPU makan waktu berjam-jam, sedangkan laptop biasa jauh lebih cepat. Bungkus dan kirim:
 ```bash
@@ -86,9 +94,19 @@ python3 tools/pack.py --uji                          # output/<nama>-render.zip
 Lalu tulis cara merendernya untuk laptop pengguna (tanyakan Mac atau Windows kalau belum tahu):
 1. Sekali saja: pasang Google Chrome, lalu di Terminal `brew install node ffmpeg` (Mac, butuh Homebrew dari brew.sh) atau `winget install OpenJS.NodeJS.LTS` dan `winget install Gyan.FFmpeg` (Windows, lalu buka Terminal baru).
 2. Ekstrak ZIP-nya dan buka Terminal di folder itu. Mac: ketik `cd` dan spasi, seret foldernya ke jendela Terminal, Enter. Windows: buka foldernya, klik kolom alamat, ketik `cmd`, Enter.
-3. `node render.mjs --pratinjau` untuk mengecek, lalu `node render.mjs`. Videonya ada di folder `output`.
+3. `node render.mjs`, langsung versi akhir 30 fps. Videonya ada di folder `output`.
 
 Kalau pengguna tidak bisa merender di laptopnya dan memintanya, barulah render di awan dan beri tahu perkiraan lamanya.
+
+## Kalau pemilik film melaporkan cacat
+Satu laporan berarti satu jenis kesalahan, bukan satu frame. Pernah terjadi: lengan yang salah di detik 5 diperbaiki, tapi cacat yang sama masih ada di detik 30 dan detik 3, dan pemilik film harus melaporkannya tiga kali.
+1. Render frame yang disebut pada ukuran penuh dan lihat sendiri. Kalau ada tangkapan layarnya, cari frame yang sama.
+2. Cari sebabnya: urutan gambar, titik tempel, letak, atau posenya. Perbaiki di fungsinya, bukan dengan menggeser satu angka di satu shot.
+3. Cari cacat yang sama di SEMUA shot, termasuk THUMB dan lembar pemeran. Sebutkan shot mana saja yang ikut diperbaiki.
+4. Kalau kesalahannya baru, tulis satu baris di tabel jebakan `references/checks.md`. Kalau bisa dihitung, tambahkan pemeriksa otomatisnya dan contoh salahnya di `assets/tests/`.
+5. Jalankan `qc.py` lagi. Kirim gambar frame yang tadi dilaporkan sesudah diperbaiki, bersama paketnya.
+
+Katakan apa adanya. "Bersih" hanya untuk frame yang benar-benar diperiksa. Kalau ternyata ada yang terlewat, akui dan perbaiki sebelum ditanya.
 
 ## Yang dikirim di akhir
 1. Video (atau ZIP render), dan `output/<nama>-thumbnail.png`.
@@ -111,10 +129,11 @@ Kalau chatnya sudah panjang atau pengguna mau melanjutkan di tempat lain: `pytho
 | Folder | Isi |
 |---|---|
 | `references/` | `style` acuan rasa · `engine` isi adegan dan perintah · `characters` tokoh · `world` dunia · `hd-3d` benda 3D halus, wajib · `camera-motion` kamera dan gerak · `audio` · `storyboard` · `script-voice` naskah dan suara · `text-thumbnail` · `checks` daftar cek |
-| `assets/reference-images/` | gambar acuan gaya, contoh cahaya istimewa, dan katalog semua ekspresi, pose, perlengkapan, properti, lokasi, cahaya, tekstur |
+| `assets/reference-images/` | gambar acuan gaya, contoh cahaya istimewa, contoh salah dan benar, dan katalog semua ekspresi, pose, perlengkapan, properti, lokasi, cahaya, tekstur |
 | `assets/web/`, `assets/library/` | mesin, tekstur, huruf, dan pustaka tokoh (disalin ke proyek oleh `start.py`) |
 | `assets/template/` | film mini 6 shot berkomentar, titik mulai proyek baru |
 | `assets/examples/excavation/` | film lengkap 57 detik: VO, adegan, musik dan efek, subtitle, storyboard. `start.py FOLDER --dari excavation` untuk menjalankannya |
+| `assets/tests/` | uji pemeriksa mutu. `python3 assets/tests/test-qc.py` setiap habis mengubah mesin, pustaka tokoh, atau pemeriksanya |
 | `scripts/` | semua alat (disalin ke `tools/` di proyek) |
 
 Lisensi bahan pihak ketiga ada di `LICENSES.md`.

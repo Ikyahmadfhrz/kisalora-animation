@@ -9,7 +9,42 @@
 - [ ] daftar periksa di `storyboard.md`
 - [ ] 3-6 shot istimewa sudah dipilih, dibandingkan dengan `assets/reference-images/special-shots.jpg`, dan muka tokohnya tetap paling terang
 
+## Gerbang mutu: `tools/qc.py`
+| Perintah | Guna |
+|---|---|
+| `python3 tools/qc.py --cepat` | sambil bekerja: pose, tabrakan, low poly. Tanpa lembar gambar |
+| `python3 tools/qc.py` | sebelum membungkus: semua frame, ditambah lembar gambar tajam tanpa blur gerak, dengan potongan dekat muka dan tangan |
+| `python3 tools/qc.py --teliti` | sama, gambarnya dari ukuran penuh |
+| `python3 tools/qc.py --status` | apa yang masih kurang |
+| `node tools/collide.mjs 1` | hanya tabrakan 2D dan 3D, semua frame |
+
+Yang dihitung sendiri oleh mesin:
+| Temuan | Artinya | Obatnya |
+|---|---|---|
+| `mulut` | ekspresi tanpa mulut padahal tidak ada benda di bibir | ganti ekspresinya; ekspresi tanpa mulut baru dipakai sesudah bendanya sampai di bibir |
+| `miring` | seluruh badan diputar sebagai satu lembar | `rig()`: geser pinggul, balikkan dada, tekuk lutut |
+| `siku` | lengan bawah menutupi lengan baju | geser siku ke luar (angka ke-4 di `tL`/`tR` sekitar 140-180) |
+| `jangkauan` | tangan terlalu jauh dari bahu | dekatkan bendanya atau geser badannya |
+| `diam` | pose sama persis lebih dari 4 detik | ganti tumpuan, tangan, arah pandang, atau pecah jadi dua shot |
+| `tabrak` | benda 3D menembus kartu orang | mundurkan orangnya. Kalau memang menempel (menyender), pakai `lk` dan `maju` |
+| `kaki` | telapak terpotong lantai lebih dari 3 cm | y orang = tinggi lantai tempat ia berdiri |
+| `kamera` | kamera di dalam atau menempel pada benda | pindahkan kameranya |
+
+Temuan yang memang wajar ditulis alasannya di `qc.json`, per shot: `{ "tabrak": { "3B:kursiA": "duduk di kursi" }, "kamera": { "7A": "makro tombol" }, "diam": { "5A": "waktu berhenti" } }`. Alasan ditulis sesudah framenya dilihat pada ukuran penuh, bukan untuk membuat pemeriksanya diam.
+
+Yang TIDAK bisa dihitung mesin, jadi wajib dilihat di lembar gambar dan ditulis di `check/review.md` per shot:
+- **Tangan:** menyambung ke bahu, tidak melayang; tangan kosong bulat biasa; tangan yang memegang benar-benar menyentuh bendanya.
+- **Lengan yang terangkat:** kelihatan di depan baju, dari bahu, lengan baju, siku, sampai tangan. Warnanya terbaca di atas baju.
+- **Benda kecil** (rokok, gelang, gantungan, HP, sendok): menempel di titik pegangnya, tidak melayang, tidak menembus badan, tidak tertutup badan.
+- **Api, asap, cahaya, percikan:** ada di depan orangnya kalau memang di depan.
+- **Muka:** mulut ada, emosinya sesuai cerita dan tidak berlebihan.
+- **Terang gelap:** tidak ada bagian putih menyala, badan gelap separuh, atau hitam di atas hitam.
+- **Latar:** tidak ada bidang kosong berwarna aneh, dan tidak ada benda yang tidak bisa dijelaskan. Kalau kamu sendiri tidak tahu itu benda apa, penonton juga tidak.
+- **Tulisan:** ejaan dan bahasanya benar, tidak terbalik.
+- **Pantulan:** terbalik ke bawah, tepat di bawah orangnya.
+
 ## Sebelum membungkus ZIP
+**`python3 tools/qc.py --status` menulis "QC lolos".** Sesudah itu:
 0. **3D HD.** `node tools/render.mjs --periksa-3d` bersih. Benda baru yang ditambahkan sesudah storyboard juga dilihat dari dekat.
 1. **Gerak.** Render kecil seluruh film, jalankan `motion.py`. `beku` harus kosong. Setiap `lonjakan` harus bisa dijelaskan (sentakan kamera, tulisan muncul, lampu menyala). `loop` harus sebanding dengan tetangganya.
 2. **Lihat urutannya.** `sheet.py` untuk tiap adegan padat, langkah 2-3 frame: kaki tidak meluncur, tangan tetap memegang, pose tidak loncat, orang tidak saling tembus.
@@ -43,8 +78,28 @@ Laporkan apa adanya: apa yang dicek, apa yang belum bisa dicek di sini (misalnya
 | Efek suara menutupi kata | `ruang([...])`, bukan mengecilkan seluruh efek |
 | Kedip layar | jangan lebih dari 3 kilat per detik |
 | `rm` dengan bintang ditolak | tulis ke folder baru, atau sebut nama folder lengkapnya |
+| Seluruh badan miring seperti papan | `roll`/`lean` pada kartu. Pakai `rig()`: pinggul, dada, kepala, dan lutut bergerak sendiri-sendiri |
+| Badan ikut berputar waktu kamera bergeser | beri `ikut: 1` di pose `rig()`: badannya diam, mata dan mukanya yang mengikuti kamera |
+| Lengan yang diangkat tertutup baju, atau lengan bawah di belakang lengan baju | angka ke-3 di `tL`/`tR` harus 1. Lengan buatan sendiri wajib lewat `lenganDepan()`; urutannya kulit atas, lengan baju, lengan bawah, siku, tangan, benda, ujung jari |
+| Pose seperti mengangkat ketiak | dua tangan bertolak atau siku terlalu tinggi. Bawaannya tangan lurus ke bawah, lalu satu tangan yang berakting |
+| Orang ditembus benda yang disenderi | badan miring ke belakang lewat `lk: SENDER`, urutan gambarnya dimajukan dengan `maju: 0.16`, lalu `collide.mjs` di semua frame shot itu |
+| Tangan dan benda melayang di gambar dekat | gambar dekat tetap butuh lengan yang menyambung ke bahu atau terpotong tepi layar |
+| Rokok, sedotan, atau sendok lepas dari bibir | titiknya dikira-kira. Pakai `bibir(o)` lalu `titikKartu()`, dan `expr: 'bendaDiBibir'` hanya selama bendanya di bibir |
+| Liontin atau gantungan menembus badan | titik gantungnya di ujung jari (`titikKartu` dengan d 0,05 ke atas), ayunannya ke depan, `jariJepit` di depan rantainya |
+| Api, asap, atau cahaya hilang di balik orang | kartunya digambar sebelum orangnya. `order` 6 ke atas |
+| Telapak sepatu hilang garis bawahnya | kartu tepat di lantai. Mesin mengangkatnya 3 cm; jangan diturunkan lagi |
+| Separuh gambar gelap atau tertutup | kamera di dalam pembatas jalan, dinding, atau mobil |
+| Pantulan di genangan terasa tidak terbalik | kameranya yang diputar 180 derajat. Kamera tetap tegak, pantulannya yang terbalik |
+| Tangis berlebihan | untuk sedih yang ditahan pakai `expr: 'jaim'` dan satu tetes air mata |
+| Tokoh berdiri diam di bagian lagu atau jeda | isi dengan kegiatan yang menyambung cerita: berjalan, membuka pintu, menoleh, melihat HP |
+| Kalimat di layar HP, tombol, atau papan salah | baca semua tulisan keras-keras. Tombol dan antarmuka mengikuti benda aslinya (tombol mobil bertulisan ENGINE START) |
 
 ## Masukan pemilik film yang jadi aturan tetap
+- Cacat yang dilaporkan sekali dicari di semua shot (`SKILL.md`, "Kalau pemilik film melaporkan cacat").
+- Tidak perlu pratinjau 15 fps. QC memakai gambar diam, lalu langsung versi 30 fps.
+- Tangan kosong bulat biasa. Tangan bawaan lurus ke bawah, bukan bertolak pinggang, dan tidak satu pose terus.
+- Kamera bergeser, badan tokoh boleh diam; matanya yang mengikuti.
+- Benda 2D tidak boleh menembus atau ditembus benda 3D di frame mana pun.
 - Storyboard dulu, tunggu setuju, baru animasi.
 - VO tidak diubah.
 - Tokoh tetap gambar datar; yang dibuat kaya adalah dunianya.

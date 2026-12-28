@@ -46,6 +46,12 @@ cam: K(s, [[a, cam(jauh, muka, 40, -2)], [t - 0.06, cam(sedikitMaju, muka, 40, -
 ```
 Miring 1-3 derajat membuat gambar hidup; 5-9 hanya untuk panik atau rem mendadak. Arah sentakan berurutan jangan selalu sama.
 
+Aturan yang selalu berlaku:
+- Kamera tidak pernah masuk ke dalam benda, juga di tengah gerakannya. `collide.mjs` memeriksanya di semua frame.
+- Kamera bergeser ke samping: badan tokoh diam, mata dan mukanya yang mengikuti (`ikut: 1` di `rig()`).
+- Kamera tidak diputar 180 derajat untuk menunjukkan pantulan. Lantainya yang memantulkan.
+- Gambar dekat benda (roda, tombol, liontin) bendanya diperiksa ulang pada jarak itu; yang halus dari jauh bisa kasar dari dekat.
+
 ## Resep tokoh
 ```js
 // berjalan: 1,35 m/detik untuk irama 1. Kaki tidak meluncur kalau kecepatan = 1.35 * irama

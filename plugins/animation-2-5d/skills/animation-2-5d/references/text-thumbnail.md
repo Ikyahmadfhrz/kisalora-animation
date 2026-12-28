@@ -17,6 +17,7 @@ Adegan khusus `THUMB` di `lain`, bukan potongan frame film. Render `--adegan THU
 - Satu situasi yang bikin bertanya, bukan rangkuman. Muka tokoh utama besar dengan emosi kuat, dan satu keanehan yang jelas.
 - Semua yang penting di kotak tengah 1080 x 1080 (y 420-1500). Instagram di laptop memotong atas dan bawah; judul yang terlalu tinggi pernah terpotong. Di atasnya cukup langit atau bangunan.
 - Judul 2 baris, 2-3 kata per baris: baris pertama putih, baris kedua kuning. Lilita, garis tebal gelap, miring 2 derajat.
+- Ejaannya dibaca ulang huruf demi huruf: "di" kata depan dipisah (di rumah), "di-" kata kerja disambung (direstui).
 - Uji dengan mengecilkannya ke 110 px: masih terbaca?
 - Tidak ada panah, lingkaran merah, atau emoji.
 
