@@ -1,11 +1,11 @@
 // Film uji berisi kesalahan yang DISENGAJA, satu per shot. Dipakai test-qc.py untuk memastikan pemeriksanya masih menangkap semuanya. Jangan ditiru.
-// X1 badan miring kaku · X2 mulut hilang · X3 lengan bawah menutupi lengan baju · X4 pose diam lebih dari 4 detik · X5 orang tertancap di gerobak · X6 kamera di dalam mobil · X7 telapak tenggelam
+// X1 badan miring kaku · X2 mulut hilang · X3 lengan bawah menutupi lengan baju · X4 pose diam lebih dari 4 detik · X5 orang tertancap di gerobak · X6 kamera di dalam mobil · X7 telapak tenggelam · X8 mobil dari tumpukan kotak (mobilKu, ditambahkan test-qc.py)
 import { M, clamp, lerp, ramp, sin, abs, J, mixL, kv, q, E, pop, ring, kick, dip, cam, K, m, Bk, JL, balon, TX, bunga, ikut, lajur, potret, film, rig, pz, BERDIRI, SENDER, A } from './director.js';
 import { SIANG, MENDUNG, HUJAN } from './lighting.js';
 
 // ---------- waktu: [id shot, frame mulai], 30 frame per detik. Potongan jatuh 0-3 frame sebelum kata pertamanya ----------
-export const TOTAL = 480;
-const ST = [["X1", 0], ["X2", 40], ["X3", 80], ["X4", 120], ["X5", 260], ["X6", 300], ["X7", 340], ["OK", 380]];
+export const TOTAL = 520;
+const ST = [["X1", 0], ["X2", 40], ["X3", 80], ["X4", 120], ["X5", 260], ["X6", 300], ["X7", 340], ["X8", 380], ["OK", 420]];
 /** cara masuk tiap shot: W = kamera disentak ke arah [x, y], Z = tembus maju, tanpa entri = potongan biasa */
 const TR = {};
 
@@ -37,6 +37,7 @@ const N = {
   X5: (f, l, s) => SH([rig(s, O, { expr: 'smile' }, [3.3, 0.12, -10.55])], { cam: cam([3.0, 1.3, -6.4], [3.2, 1.1, -11], 44, 0), foc: [3.3, 1.2, -10.9] }),
   X6: (f, l, s) => SH([rig(s, O, { expr: 'smile' }, [0.6, 0.12, -6])], { cam: cam([-5.0, 0.8, -14], [0.6, 1.1, -6], 42, 0) }),
   X7: (f, l, s) => SH([rig(s, O, { expr: 'smile' }, [0.6, 0.0, -6])]),
+  X8: (f, l, s) => SH([rig(s, O, { expr: 'smile' }, [0.6, 0.12, -6])], { world: { p: { ...JLN, mobilKu: { p: [2.4, 0.12, -7.5], r: [0, 0.6, 0] } } } }),
   OK: (f, l, s) => SH([rig(s, O, pz(s, [[12.6, { expr: 'smile' }], [13.4, { ...HIRUP }, 0.5], [15, { expr: 'santai' }, 0.5]]), [0.6, 0.12, -6])]),
 };
 /** Adegan di luar film. THUMB: isi penting di kotak tengah (y 420-1500 dari 1920), sepertiga atas untuk judul */

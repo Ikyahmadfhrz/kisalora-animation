@@ -28,8 +28,10 @@ Yang dihitung sendiri oleh mesin:
 | `tabrak` | benda 3D menembus kartu orang | mundurkan orangnya. Kalau memang menempel (menyender), pakai `lk` dan `maju` |
 | `kaki` | telapak terpotong lantai lebih dari 3 cm | y orang = tinggi lantai tempat ia berdiri |
 | `kamera` | kamera di dalam atau menempel pada benda | pindahkan kameranya |
+| `LOW POLY` | lengkungnya bersegi 2 piksel atau lebih | `hd-3d.md`, bagian Pemeriksa otomatis |
+| `BENDA KOTAK` | properti buatanmu tampil besar tetapi hanya bidang datar | buat ulang dengan `halus()`, `bubut()`, atau `mobilHD()`. Kalau aslinya memang kotak, beri alasan |
 
-Temuan yang memang wajar ditulis alasannya di `qc.json`, per shot: `{ "tabrak": { "3B:kursiA": "duduk di kursi" }, "kamera": { "7A": "makro tombol" }, "diam": { "5A": "waktu berhenti" } }`. Alasan ditulis sesudah framenya dilihat pada ukuran penuh, bukan untuk membuat pemeriksanya diam.
+Temuan yang memang wajar ditulis alasannya di `qc.json`, per shot: `{ "tabrak": { "3B:kursiA": "duduk di kursi" }, "kamera": { "7A": "makro tombol" }, "diam": { "5A": "waktu berhenti" } }`. Khusus `kotak`, kuncinya nama properti: `"kotak": { "lemari": "lemari kayu memang kotak" }`. Alasan ditulis sesudah framenya dilihat pada ukuran penuh, bukan untuk membuat pemeriksanya diam.
 
 Yang TIDAK bisa dihitung mesin, jadi wajib dilihat di lembar gambar dan ditulis di `check/review.md` per shot:
 - **Tangan:** menyambung ke bahu, tidak melayang; tangan kosong bulat biasa; tangan yang memegang benar-benar menyentuh bendanya.

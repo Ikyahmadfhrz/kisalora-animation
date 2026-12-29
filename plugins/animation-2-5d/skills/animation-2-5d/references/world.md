@@ -45,7 +45,7 @@ Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp
 | `cat(warna)`, `baja(warna)`, `kaca`, `krom`, `karet`, `hitam` | bahan jadi |
 | `bx(l, t, d, meterPerUbin, sudutBulat)` | kotak; tepinya otomatis sedikit bulat, beri 0,01-0,05 kalau mau lebih empuk |
 | `cy(rAtas, rBawah, t)`, `sp(r)`, `tor(r, tebal)`, `pl(l, t)` | tabung, bola, cincin, bidang |
-| `prof([[z, y], ...], lebar, sudut)` | siluet samping yang ditebalkan: sofa, atap, mobil di kejauhan. Sudutnya ditumpulkan sendiri |
+| `prof([[z, y], ...], lebar, sudut)` | siluet samping yang ditebalkan: sofa, atap, papan. Sudutnya ditumpulkan sendiri. Untuk bodi kendaraan dan mesin tambahkan `, [], 2, empuk` (jari-jari sudut 0,1-0,2) |
 | `lembutkan(geometri)` | menghaluskan hasil `ExtrudeGeometry` buatan sendiri |
 | `halus`, `bubut`, `tabung`, `dahan` | benda lengkung dan makhluk hidup, di `smooth-tools.js` (lihat `hd-3d.md`) |
 | `papan('TEKS\nBARIS 2', px, px, latar, huruf, ukuran, { tepi, strip })` | bahan papan nama |

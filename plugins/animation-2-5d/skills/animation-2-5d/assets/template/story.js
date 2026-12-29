@@ -2,6 +2,7 @@
 // Potongannya sengaja rapat supaya semua teknik muat dalam 9 detik. Film sungguhan: satu gambar minimal 2 detik (references/camera-motion.md, bagian Tempo).
 import { M, clamp, lerp, ramp, sin, abs, J, mixL, kv, q, E, pop, ring, kick, dip, cam, K, m, Bk, JL, balon, TX, bunga, ikut, lajur, potret, film } from './director.js';
 import { SIANG, MENDUNG, HUJAN } from './lighting.js';
+import { UTAMA } from './toon.js'; // tokoh utama dari main-character.js
 
 // ---------- waktu: [id shot, frame mulai], 30 frame per detik. Potongan jatuh 0-3 frame sebelum kata pertamanya ----------
 export const TOTAL = 270;
@@ -10,7 +11,7 @@ const ST = [["1A", 0], ["1B", 48], ["2A", 102], ["2B", 156], ["3A", 198], ["3B",
 const TR = { '1B': ['W', 1, 0], '2A': ['W', 1, 0], '2B': ['W', 0, -1], '3A': ['Z'], '3B': ['W', -1, 0.2] };
 
 // ---------- tokoh: satu objek per orang, dipakai di semua shot supaya tidak pernah berubah ----------
-const KAMU = { cloth: '#2f9f8f', pant: '#4a5578', skin: '#d99a6c', hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'A', bx: 'kaosBola', shoe: '#2b2140', hr: 'payung', R: 'pegangEs', L: 'down' };
+const KAMU = { ...UTAMA, hr: 'payung', R: 'pegangEs', L: 'down' };
 const PAKDE = { cloth: '#e0912f', pant: '#4a4460', skin: '#c98a5e', hat: 'cap', cap: '#2f8f86', apron: '#f4efe2', shoe: '#2b2140' };
 const SARUNG = { cloth: '#f7f4ea', pant: '#c98a5e', skin: '#c98a5e', hat: 'bald', bx: 'singlet', mid: 'sarung', stache: '#e8e4da', shoe: '#7a4a2c' };
 const OJOL = { cloth: '#14ad38', pant: '#2b2f45', skin: '#d99a6c', hat: 'none', h1: 'helm', hb: 'hbO', bx: 'ojolBx', shoe: '#2b2140' };
@@ -56,6 +57,6 @@ const N = {
 /** Adegan di luar film. THUMB: isi penting di kotak tengah (y 420-1500 dari 1920), sepertiga atas untuk judul */
 const LAIN = {
   THUMB: () => ({ cam: cam([0.7, 1.5, -1.95], [0.6, 2.2, -9], 43, -2), foc: [0.6, 1.2, -6], ap: 0.0008, hand: 0, sh: [0.6, 0, -8], world: { p: JLN }, act: [m({ ...KAMU, expr: 'jumawa', na: 1, blink: 0 }, [0.6, 0.12, -6]), m({ ...SARUNG, expr: 'kepo', facing: -0.7, look: -1, na: 1, blink: 0, L: 'down', R: 'hold', hr: 'kopi' }, [1.5, 0.12, -7.2]), m({ ...OJOL, expr: 'kepo', facing: 0.7, look: 1, na: 1, blink: 0 }, [-0.35, 0.12, -7.2])] }),
-  KAMU: potret({ ...KAMU, expr: 'ramah' }), BELAKANG: potret(Bk({ ...KAMU, hr: undefined })), PAKDE: potret({ ...PAKDE, expr: 'smile', L: 'hip', R: 'down' }), SARUNG: potret({ ...SARUNG, expr: 'smile', L: 'down', R: 'hold', hr: 'kopi' }), OJOL: potret({ ...OJOL, expr: 'nyengir', L: 'down', R: 'up' }),
+  UTAMA: potret({ ...UTAMA, expr: 'ramah' }), KAMU: potret({ ...KAMU, expr: 'ramah' }), BELAKANG: potret(Bk({ ...KAMU, hr: undefined })), PAKDE: potret({ ...PAKDE, expr: 'smile', L: 'hip', R: 'down' }), SARUNG: potret({ ...SARUNG, expr: 'smile', L: 'down', R: 'hold', hr: 'kopi' }), OJOL: potret({ ...OJOL, expr: 'nyengir', L: 'down', R: 'up' }),
 };
 export const { SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } = film({ TOTAL, ST, TR, N, loop: '3B', lain: LAIN });

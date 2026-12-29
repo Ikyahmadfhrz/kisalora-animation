@@ -9,12 +9,13 @@ Semua fungsi murni dari nomor frame: frame yang sama menghasilkan gambar yang sa
 |---|---|---|
 | `web/story.js` | waktu shot, tokoh, adegan | ya, inti film |
 | `web/world.js` | set yang dipakai + properti dan lokasi khusus | ya |
+| `main-character.js` | tokoh utama: `UTAMA`, `PROFIL`, dan gambarnya (`main-character.md`) | ya, sekali per channel |
 | `cast.js` | gambar 2D khusus film: pakaian, benda, ekspresi | ya |
 | `audio.py`, `subs.txt`, `thumb.json`, `board.json`, `script.txt` | suara, subtitle, thumbnail, storyboard, naskah | ya |
 | `web/director.js` | alat gerak, kamera, tokoh, mesin shot | tidak |
 | `web/lighting.js`, `web/main.js`, `web/motion.js`, `web/render.html` | gaya gambar | tidak |
 | `web/world-tools.js`, `web/world-sets.js` | alat 3D dan set siap pakai | tidak |
-| `library/*.js` | tokoh dan gambar. Digabung dengan `cast.js` jadi `web/toon.js` oleh `build.mjs` | tidak |
+| `library/*.js` | tokoh dan gambar. Digabung dengan `main-character.js` dan `cast.js` jadi `web/toon.js` oleh `build.mjs` | tidak |
 
 Kalau mesin memang harus diperbaiki, ubah di proyek itu saja dan bandingkan beberapa frame film contoh sebelum dan sesudahnya.
 

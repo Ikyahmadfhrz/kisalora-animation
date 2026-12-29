@@ -5,7 +5,7 @@ Tujuannya satu: pemilik film bisa membayangkan filmnya dan mengubah hal besar se
 ## Langkah
 1. Dari tabel `timing.py`, bagi naskah jadi shot. Biasanya satu kalimat satu shot, minimal 2 detik (24-30 shot untuk 60 detik); kalimat puncak boleh dua sudut. Beri nomor per kalimat: 1A, 1B, 2A.
 2. Tulis `ST` (frame mulai = waktu kata pertama x 30, mundur 0-3 frame) dan `TOTAL` (frame VO dari `timing.json`, tambah 1).
-3. Rancang tokoh dan lokasi. Tulis tokoh di `story.js`, benda baru di `cast.js` / `world.js`.
+3. Rancang pemeran pembantu dan lokasi. Tokoh utamanya sudah ada di `main-character.js`. Tulis pemeran lain di `story.js`, benda baru di `cast.js` / `world.js`.
 4. Tulis setiap adegan dengan kamera akhir dan pose puncaknya. Gerak boleh sederhana dulu (`K` dua kunci), tapi bingkai, cahaya, ekspresi, dan propertinya harus sudah benar.
 5. Pilih 3-6 shot untuk lantai memantul dan cahaya istimewa (`style.md`, bagian "Shot istimewa"), dan tunjukkan sudah jadi di storyboard.
 6. Isi `board.json`, lalu `python3 tools/storyboard.py`. Lihat semua lembarnya sendiri dan perbaiki sebelum dikirim.

@@ -1,5 +1,7 @@
 # Tokoh: memakai, mengubah, dan menggambar yang baru
 
+Tokoh utama dibuat dari permintaan pemilik film di `main-character.js`; baca `main-character.md` dulu. Pilihan siap pakai di berkas ini untuk pemeran pembantu, dan cara menggambarnya berlaku untuk keduanya.
+
 Gambar katalog di `assets/reference-images/`: `expressions.jpg`, `pose.jpg`, `accessories-1.jpg` (rambut, topi, kepala), `-2` dan `-3` (muka, baju, celana, benda di tangan), `drawings-1.jpg` sampai `-3` (hewan, efek, tangan, tulisan). Buka dulu sebelum memilih nama. Setelah menambah gambar sendiri di `cast.js`, buat ulang dengan `python3 tools/catalog.py`.
 
 ## Rambut, topi, dan muka: aturan wajib
@@ -64,6 +66,7 @@ const KAMU = { cloth: '#8a5cf0', pant: '#d99a6c', skin: '#d99a6c', hat: 'none', 
 | `bx` | gambar di badan (motif, seragam). `mid` = celana, sarung, sandal |
 | `hr`, `hl` | benda di tangan kanan / kiri (kanan = sisi kanan layar kalau tampak depan) |
 | `apron`, `coat`, `tie`, `specs: 1`, `beard`, `stache`, `belly: 120` | celemek, jas, dasi, kacamata, janggut, kumis (warna), perut buncit |
+| `kuping: 0` | tanpa telinga manusia (hewan, robot) |
 | `seed` | bentuk kepala sedikit berbeda tiap angka |
 
 | Opsi gerak | Isi |

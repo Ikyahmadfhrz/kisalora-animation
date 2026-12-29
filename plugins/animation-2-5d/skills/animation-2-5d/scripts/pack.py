@@ -13,8 +13,8 @@ if '--proyek' in sys.argv:
     print(f'{Z}: {Z.stat().st_size/1e6:.1f} MB. Lanjutkan di tempat lain: ekstrak, lalu node tools/build.mjs; suara dibuat ulang dengan audio.py dan tools/mix.py'); sys.exit()
 r=subprocess.run(['node','tools/build.mjs']); r.returncode and sys.exit(1)
 # gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --paksa hanya kalau pemilik film sendiri yang memintanya
-sys.path.insert(0,'tools'); from qc import kurang
-K=kurang()
+sys.path.insert(0,'tools'); from qc import kurang; from flow import belum
+K=belum('cek')+kurang()
 if K and '--paksa' not in sys.argv: sys.exit('✗ Belum boleh dibungkus:\n  '+'\n  '.join(K[:20]))
 if K: print('! Dibungkus dengan --paksa walau QC belum lolos. Beri tahu pemilik film apa yang belum beres:\n  '+'\n  '.join(K[:20]))
 F=json.load(open('film.json',encoding='utf-8')); nama=F['nama']; Z=Path(f'output/{nama}-render.zip'); Path('output').mkdir(exist_ok=True)

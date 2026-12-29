@@ -5,7 +5,7 @@
   python3 tools/qc.py --teliti     lembar gambarnya dari ukuran penuh (lebih lama, untuk pemeriksaan terakhir atau shot muka dan tangan yang dekat)
   python3 tools/qc.py --status     lihat apa yang masih kurang
 Urutannya: build -> pose (qc-static.mjs) -> tabrakan 2D/3D (collide.mjs) -> low poly -> lembar gambar. pack.py menolak membungkus sebelum semuanya lolos dan review.md terisi.
-Temuan yang memang wajar ditulis alasannya di qc.json, misalnya {"tabrak": {"3B:kursiA": "duduk di kursi"}, "diam": {"5A": "waktu berhenti"}}."""
+Temuan yang memang wajar ditulis alasannya di qc.json, misalnya {"tabrak": {"3B:kursiA": "duduk di kursi"}, "diam": {"5A": "waktu berhenti"}, "kotak": {"lemari": "lemari kayu memang kotak"}}."""
 import hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 C=Path('check'); Q=C/'qc.json'; RV=C/'review.md'
@@ -38,7 +38,7 @@ def main():
     C.mkdir(exist_ok=True); O={}
     O['build']=jalan('Rakit',['node','tools/build.mjs'])
     if O['build']!='lolos': sys.exit(1)
-    O['pose']=jalan('Pose',['node','tools/qc-static.mjs']); O['tabrakan']=jalan('Tabrakan 2D dan 3D, semua frame',['node','tools/collide.mjs','2' if '--cepat' in sys.argv else '1']); O['3d']=jalan('Benda 3D',['node','tools/render.mjs','--periksa-3d'],('LOW POLY',))
+    O['pose']=jalan('Pose',['node','tools/qc-static.mjs']); O['tabrakan']=jalan('Tabrakan 2D dan 3D, semua frame',['node','tools/collide.mjs','2' if '--cepat' in sys.argv else '1']); O['3d']=jalan('Benda 3D',['node','tools/render.mjs','--periksa-3d'],('LOW POLY','BENDA KOTAK'))
     P=json.loads((C/'qc-static.json').read_text(encoding='utf-8')); lembar=[]
     if '--cepat' not in sys.argv:
         from PIL import Image, ImageDraw, ImageFont

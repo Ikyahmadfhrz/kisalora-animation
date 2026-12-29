@@ -1,9 +1,9 @@
-// Rakit film: gabung pustaka + cast.js jadi web/toon.js, cek sintaks, hitung semua frame, dan cari salah ketik nama. Jalankan setiap habis mengubah kode.
+// Rakit film: gabung pustaka + main-character.js + cast.js jadi web/toon.js, cek sintaks, hitung semua frame, dan cari salah ketik nama. Jalankan setiap habis mengubah kode.
 //   node tools/build.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const AKAR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), J = (...p) => path.join(AKAR, ...p), baca = (p) => fs.readFileSync(p, 'utf8');
 const mati = (m) => { console.error('✗ ' + m); process.exit(1); };
-const PUS = J('library'); fs.writeFileSync(J('web/toon.js'), fs.readdirSync(PUS).filter((n) => n.endsWith('.js')).sort().map((n) => baca(path.join(PUS, n))).join('') + '\n// ===== cast.js milik film ini =====\n' + (fs.existsSync(J('cast.js')) ? baca(J('cast.js')) : ''));
+const PUS = J('library'); fs.writeFileSync(J('web/toon.js'), fs.readdirSync(PUS).filter((n) => n.endsWith('.js')).sort().map((n) => baca(path.join(PUS, n))).join('') + '\nKATALOG.BAWAAN = { HOOK: { ...HOOK }, RB: { ...RB } }; // sebelum gambar milik film: dipakai character.py untuk membedakan buatan sendiri dari pustaka\n// ===== main-character.js =====\n' + (fs.existsSync(J('main-character.js')) ? baca(J('main-character.js')) : '') + '\n// ===== cast.js milik film ini =====\n' + (fs.existsSync(J('cast.js')) ? baca(J('cast.js')) : ''));
 if (!fs.existsSync(J('web/package.json'))) fs.writeFileSync(J('web/package.json'), '{"type":"module"}\n');
 for (const n of fs.readdirSync(J('web')).filter((x) => x.endsWith('.js'))) { const r = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: baca(J('web', n)), encoding: 'utf8' }); if (r.status) mati(`web/${n} salah tulis:\n` + r.stderr.split('\n').slice(0, 6).join('\n')); }
 globalThis.window = globalThis; const st = '?v=' + Date.now(), S = await import(pathToFileURL(J('web/story.js')).href + st).catch((e) => mati('story.js: ' + e.stack.split('\n').slice(0, 4).join('\n')));
