@@ -24,7 +24,7 @@ def potong(q):
             if terbaik is None or nilai<terbaik[0]: terbaik=(nilai,c)
         if terbaik[0]<5000 or n>4: break
     return terbaik[1]
-if '--draf' in sys.argv:
+if __name__=='__main__' and '--draf' in sys.argv:
     if Path('subs.txt').exists(): sys.exit('subs.txt sudah ada; hapus atau ganti nama dulu')
     K=json.load(open('timing.json'))['kata']; F_=[[]]
     for k in K:
@@ -39,18 +39,33 @@ if '--draf' in sys.argv:
     for i,g in enumerate(c):
         akhir=c[i+1][0]['s'] if i+1<len(c) else g[-1]['e']+.3; e=max(g[-1]['e'],min(akhir,g[0]['s']+.5)); o.append(f"{g[0]['s']:.2f}-{e:.2f} | {bagi([re.sub(r'[,.;:\"“”]','',k['w']).upper() for k in g])}")
     Path('subs.txt').write_text('\n'.join(o)+'\n',encoding='utf-8'); print(len(o)-1,'baris draf di subs.txt. Tandai kata kunci, rapikan potongan, lalu jalankan lagi tanpa --draf'); sys.exit()
-C=[]; salah=[]
-for n,l in enumerate(Path('subs.txt').read_text(encoding='utf-8').splitlines(),1):
-    if not l.strip() or l.lstrip().startswith('#'): continue
-    p=[x.strip() for x in l.split('|')]; m=re.fullmatch(r'([\d.]+)\s*-\s*([\d.]+)',p[0])
-    if not m or len(p)<2: salah.append(f'baris {n}: tidak terbaca: {l}'); continue
-    b=[x.strip() for x in p[1].split(' / ')]; c=[float(m[1]),float(m[2]),'\\N'.join(b)]
-    if len(p)>2 and p[2].startswith('y='): c.append(float(p[2][2:]))
-    if p[1].count('*')%2: salah.append(f'baris {n}: jumlah bintang ganjil')
-    if len(b)>2: salah.append(f'baris {n}: lebih dari dua baris')
-    if max(map(lebar,b))>1160: salah.append(f'baris {n}: terlalu panjang, hurufnya akan mengecil: {p[1]}')
-    if c[1]-c[0]<.45: salah.append(f'baris {n}: tampil hanya {c[1]-c[0]:.2f} dtk, gabungkan dengan tetangganya')
-    if C and c[0]<C[-1][1]-1e-9: salah.append(f'baris {n}: mulai sebelum baris sebelumnya selesai')
-    C.append(c)
-if salah: sys.exit('✗ '+'\n✗ '.join(salah))
-json.dump(C,open('web/subs.json','w'),ensure_ascii=False); print(f'✓ {len(C)} baris, sampai detik {C[-1][1]}')
+def baca_subtitle():
+    from math import isfinite
+    C=[]; salah=[]
+    for n,l in enumerate(Path('subs.txt').read_text(encoding='utf-8').splitlines(),1):
+        if not l.strip() or l.lstrip().startswith('#'): continue
+        p=[x.strip() for x in l.split('|')]; m=re.fullmatch(r'([\d.]+)\s*-\s*([\d.]+)',p[0])
+        if not m or len(p)<2: salah.append(f'baris {n}: tidak terbaca: {l}'); continue
+        b=[x.strip() for x in p[1].split(' / ')]; c=[float(m[1]),float(m[2]),'\\N'.join(b)]
+        if len(p)>2:
+            if len(p)!=3 or not p[2].startswith('y='): raise ValueError(f'baris {n}: posisi tidak valid')
+            c.append(float(p[2][2:]))
+            if not 0 < c[3] <= 1: raise ValueError(f'baris {n}: posisi di luar gambar')
+        if not all(map(isfinite,c[:2])): raise ValueError(f'baris {n}: waktu tidak valid')
+        if p[1].count('*')%2: salah.append(f'baris {n}: jumlah bintang ganjil')
+        if len(b)>2: salah.append(f'baris {n}: lebih dari dua baris')
+        if max(map(lebar,b))>1160: salah.append(f'baris {n}: terlalu panjang, hurufnya akan mengecil: {p[1]}')
+        if c[1]-c[0]<.45: salah.append(f'baris {n}: tampil hanya {c[1]-c[0]:.2f} dtk, gabungkan dengan tetangganya')
+        if C and c[0]<C[-1][1]-1e-9: salah.append(f'baris {n}: mulai sebelum baris sebelumnya selesai')
+        C.append(c)
+    if not C: salah.append('Subtitle kosong')
+    if salah: raise ValueError('\n'.join(salah))
+    return C
+
+if __name__ == '__main__':
+    try:
+        C = baca_subtitle()
+    except ValueError as e:
+        sys.exit(f'✗ {e}')
+    Path('web/subs.json').write_text(json.dumps(C,ensure_ascii=False),encoding='utf-8')
+    print(f'✓ {len(C)} baris, sampai detik {C[-1][1]}')

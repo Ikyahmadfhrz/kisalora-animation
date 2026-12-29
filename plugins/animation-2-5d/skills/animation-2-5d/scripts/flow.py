@@ -6,7 +6,7 @@
   python3 tools/flow.py setuju "jawaban"   catat persetujuan tokoh atau storyboard, dengan jawaban pemilik film kata demi kata
   python3 tools/flow.py butuh TAHAP        dipakai alat lain: keluar dengan galat kalau TAHAP belum lolos
 Catatannya di flow.json (dibuat start.py). Jangan disunting dengan tangan. Contoh dan proyek versi lama tidak dibatasi."""
-import hashlib, json, re, subprocess, sys, time
+import hashlib, json, re, subprocess, sys, time, zipfile
 from pathlib import Path
 SINI=Path(__file__).resolve().parent; CAT=Path('flow.json'); PY='python' if sys.platform=='win32' else 'python3'
 sys.path.insert(0,str(SINI))
@@ -99,16 +99,57 @@ def cek_suara(d):
     if not Path('final.wav').exists(): L.append(f'final.wav belum ada: {PY} audio.py && {PY} tools/mix.py')
     elif abs(durasi('final.wav')-T)>.15: L.append(f'final.wav {durasi("final.wav"):.1f} detik, filmnya {T:.1f} detik. Ulangi audio.py dan tools/mix.py')
     if not Path('subs.txt').exists(): return L+[f'subs.txt belum ada: {PY} tools/subs.py --draf']
-    B=baris_subs(); W=data('web/subs.json') if Path('web/subs.json').exists() else []
-    if not W or len(W)!=len(B) or any(w[2].replace('\\N',' / ')!=' / '.join(x.strip() for x in b.split('|')[1].split(' / ')) for w,b in zip(W,B)): L.append(f'Subtitle belum dipasang: {PY} tools/subs.py')
+    from subs import baca_subtitle
+    B=baris_subs()
+    try:
+        W=data('web/subs.json') if Path('web/subs.json').exists() else []
+        cocok = W == baca_subtitle()
+    except (OSError,ValueError) as e:
+        return L+[f'Subtitle tidak valid: {e}']
+    if not cocok: L.append(f'Subtitle belum dipasang: {PY} tools/subs.py')
     elif W[-1][1]<.8*data('timing.json')['kata'][-1]['e']: L.append('Subtitle berhenti sebelum suaranya habis')
     if not any('*' in b for b in B): L.append('Belum ada kata kunci kuning. Tandai dengan *bintang* di subs.txt')
     return L
 def cek_cek(d):
     from qc import kurang
     n=data('project.json')['nama']; return rakit() or kurang()+templat(d,'thumb.json')+([] if Path(f'output/{n}-thumbnail.png').exists() else [f'Thumbnail belum ada: node tools/render.mjs --adegan THUMB --ukuran penuh && {PY} tools/thumb.py'])
+def periksa_hasil(p,n):
+    if not p.stat().st_size: return 'berkas kosong'
+    sumber = ('web/story.js','web/world.js','web/toon.js','web/subs.json','final.wav','film.json')
+    if any(Path(f).is_file() and Path(f).stat().st_mtime_ns > p.stat().st_mtime_ns for f in sumber):
+        return 'sumber lebih baru, ekspor ulang'
+    if p.suffix == '.zip':
+        with zipfile.ZipFile(p) as z:
+            prefix = n+'-render/'
+            for f in ('film.json','audio.m4a','render.mjs','web/render.html','web/main.js','web/story.js','web/toon.js','web/subs.json'):
+                if not z.getinfo(prefix+f).file_size: return f'{f} kosong'
+            if z.testzip(): return 'arsip rusak'
+            if z.read(prefix+'film.json') != Path('film.json').read_bytes(): return 'versi film berbeda'
+            return None
+    total=data('film.json')['total']
+    r=subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(p)],
+                     capture_output=True, text=True, timeout=180, check=True)
+    if r.stderr.strip(): return 'stream video rusak'
+    tracks=json.loads(r.stdout)['streams']
+    vid=next((t for t in tracks if t['codec_type']=='video'),None)
+    aud=next((t for t in tracks if t['codec_type']=='audio'),None)
+    if not vid or not aud: return 'video atau audio hilang'
+    if int(vid['nb_read_frames']) != total: return 'jumlah frame berbeda'
+    if any(abs(float(t['duration'])-total/30)>.15 for t in (vid,aud)): return 'durasi tidak cocok'
+    return None
+
 def cek_kirim(d):
-    n=data('project.json')['nama']; return [] if any(Path(f'output/{n}{x}').exists() for x in('.mp4','-render.zip')) else ['Belum ada video atau ZIP render di folder output']
+    n=data('project.json')['nama']
+    errors=[]
+    for suffix in ('.mp4','-render.zip'):
+        p=Path('output')/(n+suffix)
+        if not p.is_file(): continue
+        try: masalah=periksa_hasil(p,n)
+        except (OSError,KeyError,TypeError,ValueError,zipfile.BadZipFile,subprocess.SubprocessError,RuntimeError):
+            masalah='tidak bisa diperiksa. Cek ffprobe dan ekspor ulang'
+        if not masalah: return []
+        errors.append(f'{p.name}: {masalah}')
+    return errors or ['Belum ada video atau ZIP render di folder output']
 
 # ---------- tahap ----------
 # nama: judul, bacaan, gambar acuan, langkah, jebakan, syarat, berkas yang membuka lagi tahap ini kalau berubah
@@ -145,7 +186,7 @@ TAHAP={
     f'Tulis audio.py, lalu {PY} audio.py && {PY} tools/mix.py',
     f'Hapus subs.txt templat, lalu {PY} tools/subs.py --draf',
     f'Tandai kata kunci dengan *bintang*, lalu {PY} tools/subs.py'],[
-    'Campuran selalu lewat mix.py. Volume tidak diatur dengan cara lain.'],cek_suara,('audio.py','subs.txt')),
+    'Campuran selalu lewat mix.py. Volume tidak diatur dengan cara lain.'],cek_suara,('audio.py','subs.txt','web/subs.json','final.wav')),
 'cek':('Cek mutu dan thumbnail',['checks','text-thumbnail'],['wrong-vs-right.jpg'],[
     f'{PY} tools/qc.py',
     'Buka SEMUA check/qc/lihat-*.jpg, lalu isi check/review.md per shot dengan apa yang benar-benar kelihatan.',
@@ -160,6 +201,7 @@ TAHAP={
 URUT=list(TAHAP)
 def lulus(d,n):
     from qc import sidik as kode
+    if n=='kirim' and n in d['lulus'] and cek_kirim(d): return False
     r=d['lulus'].get(n); return bool(r) and r['masukan']==sidik(*TAHAP[n][6]) and (n!='suara' or Path('final.wav').exists()) and (n!='cek' or r['kode']==kode())    # kode berubah sesudah cek mutu: cek lagi
 def kini(d): return next((n for n in URUT if not lulus(d,n)),None)
 def belum(n):

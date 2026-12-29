@@ -2,15 +2,52 @@
 """Bungkus film jadi ZIP yang dirender satu perintah di laptop. Jalankan dari folder proyek setelah mix.py dan subs.py:
   python3 tools/pack.py            -> output/<nama>-render.zip
   python3 tools/pack.py --uji      lalu ekstrak ke folder kosong dan render 40 frame untuk memastikan paketnya jalan
-  python3 tools/pack.py --proyek   -> output/<nama>-project.zip: seluruh proyek, untuk dilanjutkan di chat atau komputer lain"""
+  python3 tools/pack.py --proyek   -> output/<nama>-project.zip: tanpa rekaman. Tambah --sertakan-vo untuk menyertakan suara, --daftar untuk meninjau isi"""
 import json, os, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
+def aset_proyek():
+    aset = Path('assets-project.json')
+    if not aset.is_file():
+        sys.exit('Proyek lama tanpa assets-project.json. Buat daftar aset terlebih dahulu, agar file pribadi tidak ikut dikemas.')
+    izin = set(json.loads(aset.read_text(encoding='utf-8')))
+    for n in izin:
+        p = Path(n)
+        if (p.is_absolute() or p.drive or '..' in p.parts or not p.parts
+            or p.parts[0] not in ('web','tools','library')
+            or p.suffix.lower() not in ('.py','.js','.mjs','.json','.html','.jpg','.png','.ttf')):
+            sys.exit(f'Aset tidak valid: {n}')
+    return izin
+
+def ekspor_proyek():
+    nama = json.loads(Path('project.json').read_text(encoding='utf-8'))['nama']
+    folder = Path('output')
+    tujuan = folder / f'{nama}-project.zip'
+    izin = aset_proyek()
+    izin.update('assets-project.json project.json flow.json AGENTS.md GEMINI.md audio.py board.json cast.js main-character.js script.txt subs.txt thumb.json timing.json qc.json web/story.js web/world.js web/subs.json'.split())
+    if '--sertakan-vo' in sys.argv:
+        izin.update(('voice.mp3','voice.wav','voice.m4a'))
+    files = []
+    for n in sorted(izin):
+        p = Path(n)
+        if any(x.is_symlink() for x in (p,*p.parents)):
+            sys.exit(f'Tautan simbolis tidak diizinkan: {p}')
+        if p.is_file():
+            files.append(p)
+            print('  ',p.as_posix())
+    if '--sertakan-vo' not in sys.argv:
+        print('Rekaman dikecualikan. Simpan terpisah untuk melanjutkan proyek.')
+    if '--daftar' in sys.argv: return
+    folder.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as d:
+        tmp = Path(d)/tujuan.name
+        with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED) as z:
+            for p in files: z.write(p,f'{nama}-project/{p.as_posix()}')
+        tmp.replace(tujuan)
+    print(f'{tujuan}: {len(files)} berkas. Simpan ZIP ini secara privat.')
+
 if '--proyek' in sys.argv:
-    nama=json.load(open('project.json',encoding='utf-8'))['nama']; Z=Path(f'output/{nama}-project.zip'); Path('output').mkdir(exist_ok=True); buang={'check','output','frame','frame-preview','__pycache__','node_modules'}
-    with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(Path('.').rglob('*')):
-            if p.is_file() and not buang&set(p.parts) and not (p.suffix=='.wav' and p.name in('final.wav','mix_raw.wav','music.wav','sfx.wav')): z.write(p,f'{nama}-project/{p.as_posix()}')
-    print(f'{Z}: {Z.stat().st_size/1e6:.1f} MB. Lanjutkan di tempat lain: ekstrak, lalu node tools/build.mjs; suara dibuat ulang dengan audio.py dan tools/mix.py'); sys.exit()
+    ekspor_proyek()
+    sys.exit()
 r=subprocess.run(['node','tools/build.mjs']); r.returncode and sys.exit(1)
 # gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --paksa hanya kalau pemilik film sendiri yang memintanya
 sys.path.insert(0,'tools'); from qc import kurang; from flow import belum
@@ -48,13 +85,30 @@ Pilihan lain:
 Kalau terputus, jalankan lagi perintah yang sama. Frame yang sudah jadi tidak diulang.
 Folder "frame" dan "frame-preview" boleh dihapus setelah videonya jadi.
 """
-subprocess.run(['ffmpeg','-v','error','-y','-i','final.wav','-c:a','aac','-b:a','256k','audio.m4a'],check=True)
-R=f'{nama}-render/'; n=0
-with zipfile.ZipFile(Z,'w',zipfile.ZIP_DEFLATED) as z:
-    z.writestr(R+'README.txt',BACA); z.write('tools/render.mjs',R+'render.mjs'); z.write('film.json',R+'film.json'); z.write('audio.m4a',R+'audio.m4a')
-    for p in sorted(Path('web').rglob('*')):
-        if p.is_file() and p.suffix in('.js','.html','.json','.ttf','.jpg','.png'): z.write(p,R+str(p.as_posix()))
-print(f'{Z}: {Z.stat().st_size/1e6:.1f} MB, {len(zipfile.ZipFile(Z).namelist())} berkas')
-if '--uji' in sys.argv:
-    t=Path(tempfile.mkdtemp(prefix='pack-test-')); zipfile.ZipFile(Z).extractall(t); d=t/R; q=subprocess.run(['node','render.mjs','--pratinjau','--rentang','0-39'],cwd=d); m=len(list((d/'frame-preview').glob('*.jpg'))); shutil.rmtree(t,ignore_errors=True)
-    print('✓ paket jalan dari folder kosong' if q.returncode==0 and m==40 else f'✗ paket gagal: {m}/40 frame'); sys.exit(q.returncode or m!=40)
+R=f'{nama}-render/'
+izin = aset_proyek() | {'web/toon.js','web/story.js','web/world.js','web/subs.json','web/package.json'}
+with tempfile.TemporaryDirectory(dir=Z.parent) as tmp:
+    audio = Path(tmp)/'audio.m4a'
+    paket = Path(tmp)/Z.name
+    subprocess.run(['ffmpeg','-v','error','-i','final.wav','-c:a','aac','-b:a','256k',str(audio)],check=True)
+    with zipfile.ZipFile(paket,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr(R+'README.txt',BACA)
+        for p in (Path('tools/render.mjs'),Path('film.json'),audio):
+            z.write(p,R+p.name)
+        for n in sorted(izin):
+            p=Path(n)
+            if p.parts[0]!='web': continue
+            if not p.is_file() or any(x.is_symlink() for x in (p,*p.parents)):
+                sys.exit(f'Aset hilang atau berupa tautan: {p}')
+            z.write(p,R+p.as_posix())
+    if '--uji' in sys.argv:
+        with zipfile.ZipFile(paket) as z: z.extractall(tmp)
+        d=Path(tmp)/R
+        jumlah=min(40,F['total'])
+        subprocess.run(['node','render.mjs','--pratinjau','--rentang',f'0-{jumlah-1}'],cwd=d,check=True)
+        m=len(list((d/'frame-preview').glob('*.jpg')))
+        if m!=jumlah: sys.exit(f'Paket gagal: {m}/{jumlah} frame')
+        print('✓ Paket berjalan dari folder kosong')
+    paket.replace(Z)
+with zipfile.ZipFile(Z) as hasil:
+    print(f'{Z}: {Z.stat().st_size/1e6:.1f} MB, {len(hasil.namelist())} berkas')

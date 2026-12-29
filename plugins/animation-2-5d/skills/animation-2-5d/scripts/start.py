@@ -14,9 +14,17 @@ T = Path(a.tokoh).expanduser().resolve() if a.tokoh else None
 if T and (a.dari != 'template' or not T.is_file()): sys.exit(f'--tokoh harus berkas main-character.js yang ada, dan hanya untuk film baru: {T}')
 if T and not all(f'export const {n}' in T.read_text(encoding='utf-8') for n in ('UTAMA', 'PROFIL')): sys.exit(f'{T} bukan main-character.js yang lengkap (UTAMA dan PROFIL). Yang lama (.txt) disalin dulu ke bentuk baru: references/main-character.md')
 if a.karakter is not None and len(a.karakter.strip()) < 3: sys.exit('--karakter diisi jawaban pemilik film, kata demi kata')
-if (P / 'web').exists(): sys.exit(f'{P} sudah berisi proyek. Pilih folder lain.')
+if P.exists():
+    if not P.is_dir(): sys.exit(f'{P} bukan folder.')
+    bentrok = next(P.iterdir(), None)
+    if bentrok:
+        sys.exit(f'Folder tidak kosong ({bentrok.name}). Pilih folder baru agar data lama tetap utuh.')
 shutil.copytree(A / 'web', P / 'web', dirs_exist_ok=True); shutil.copytree(A / 'library', P / 'library', dirs_exist_ok=True)
 shutil.copytree(SKILL / 'scripts', P / 'tools', dirs_exist_ok=True, ignore=shutil.ignore_patterns('start.py', '__pycache__'))
+# Daftar aset bawaan untuk ekspor. Berkas tambahan perlu dipilih secara eksplisit.
+berkas = sorted(p.relative_to(P).as_posix() for d in ('web','tools','library')
+                for p in (P/d).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+(P/'assets-project.json').write_text(json.dumps(berkas, indent=2), encoding='utf-8')
 for f in asal.iterdir():
     if f.is_file(): shutil.copy(f, P / 'web' / f.name if f.name in ('story.js', 'world.js') else P / f.name)
 for p in [P, *P.rglob('*')]: p.chmod(p.stat().st_mode | (0o700 if p.is_dir() else 0o600))    # folder skill sering hanya-baca; salinannya harus bisa ditulis

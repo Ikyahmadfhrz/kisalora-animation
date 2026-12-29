@@ -23,7 +23,13 @@ const CR = [process.env.CHROME,
   ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).flatMap((p) => ['Google\\Chrome\\Application\\chrome.exe', 'Microsoft\\Edge\\Application\\msedge.exe', 'BraveSoftware\\Brave-Browser\\Application\\brave.exe', 'Chromium\\Application\\chrome.exe'].map((n) => path.join(p, n))),
   '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge', '/snap/bin/chromium',
   ...[process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/pw-browsers', path.join(HOME, '.cache/ms-playwright'), path.join(HOME, 'Library/Caches/ms-playwright')].filter(Boolean).flatMap((d) => isi(d, /^chromium-\d+$/, 'chrome-linux64/chrome', 'chrome-linux/chrome', 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium')),
-].find((p) => p && fs.existsSync(p));
+].find((p) => {
+  if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) return false;
+  // Di Windows --version bisa membuka jendela. setup.py menguji WebGL di semua OS.
+  if (WIN) return true;
+  const v = spawnSync(p, ['--version'], { encoding: 'utf8', timeout: 8000 });
+  return v.status === 0 && /Chrom(e|ium)|Edge|Brave/i.test(v.stdout + v.stderr);
+});
 if (arg('chrome')) { if (!CR) mati('Chrome tidak ditemukan'); console.log(CR); process.exit(0); }
 if (!CR) mati('Google Chrome tidak ditemukan. Pasang Chrome, atau tentukan lokasinya lewat variabel CHROME, misalnya:\n  ' + (WIN ? 'set CHROME=C:\\lokasi\\chrome.exe  lalu  node render.mjs' : 'CHROME="/lokasi/chrome" node render.mjs'));
 // ---------- mode ----------
@@ -32,15 +38,45 @@ if (!cek && spawnSync('ffmpeg', ['-version']).status !== 0) mati('ffmpeg tidak d
 if (fs.existsSync(path.join(AKAR, 'tools/flow.py')) && !(cek ? arg('adegan') === 'UTAMA' : arg('paksa'))) { const r = spawnSync(WIN ? 'python' : 'python3', ['tools/flow.py', 'butuh', cek || kecil ? 'tokoh' : 'cek'], { cwd: AKAR, encoding: 'utf8' }); if (r.status) mati(r.stderr.trim().replace(/^✗ /, '')); } // video akhir baru sesudah lolos cek mutu
 const UK = { penuh: '', setengah: '#lo', kecil: '#xs' }, uk = cek ? arg('ukuran') || 'setengah' : kecil ? 'setengah' : 'penuh'; if (!(uk in UK)) mati('--ukuran harus penuh, setengah, atau kecil');
 const DIR = cek ? path.resolve(typeof arg('ke') === 'string' ? arg('ke') : path.join(AKAR, 'check')) : path.join(AKAR, kecil ? 'frame-preview' : 'frame'), jalur = (n) => path.join(DIR, n < 0 ? LAIN[-1 - n] + '.png' : String(n).padStart(4, '0') + '.jpg');
-const daftar = (t) => String(t).split(',').flatMap((x) => { const [a, b = a] = x.split('-').map(Number), r = [], k = +(arg('langkah') || 1); if (!Number.isFinite(a) || !Number.isFinite(b)) mati('Nomor frame tidak dikenal: ' + x); for (let f = a; f <= b; f += k) r.push(f); return r; }).filter((f) => f >= 0 && f < FILM.total);
+const daftar = (t) => String(t).split(',').flatMap((x) => { const [a, b = a] = x.split('-').map(Number), r = [], k = +(arg('langkah') || 1); if (![a,b,k].every(Number.isSafeInteger) || k < 1 || b < a || b >= FILM.total) mati('Nomor frame tidak dikenal: ' + x); for (let f = a; f <= b; f += k) r.push(f); return r; }).filter((f) => f >= 0 && f < FILM.total);
 const sisa = new Set(), ada = (f) => fs.existsSync(jalur(f));
 if (cek) { fs.mkdirSync(DIR, { recursive: true }); if (arg('cek') !== undefined) for (const f of daftar(arg('cek') === true ? '0-' + (FILM.total - 1) : arg('cek'))) sisa.add(f);
   if (arg('adegan') !== undefined) for (const n of arg('adegan') === true ? LAIN : String(arg('adegan')).split(',')) { const i = LAIN.indexOf(n); if (i < 0) mati('Adegan tidak dikenal: ' + n + '. Pilihan: ' + LAIN.join(' ')); sisa.add(-1 - i); } }
-else { const sidik = (() => { const h = crypto.createHash('sha1'), j = (d) => fs.readdirSync(d).sort().forEach((n) => { const p = path.join(d, n); fs.statSync(p).isDirectory() ? j(p) : h.update(n).update(fs.readFileSync(p)); }); j(WEB); return h.digest('hex'); })(), CAP = path.join(DIR, 'version.txt'), lama = fs.existsSync(CAP) ? fs.readFileSync(CAP, 'utf8') : '', shot = arg('shot');
-  if (lama && lama !== sidik && !shot) fs.rmSync(DIR, { recursive: true, force: true }); // isi film berubah: mulai bersih
-  fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(CAP, sidik);
-  if (shot) { const m = String(shot).toUpperCase().split(','), S = FILM.shot.filter((s) => m.includes(s.id)); if (!S.length) mati('Shot tidak dikenal. Pilihan: ' + FILM.shot.map((s) => s.id).join(' ')); for (const s of S) for (let f = s.a; f <= s.b; f++) fs.rmSync(jalur(f), { force: true }); }
-  for (const f of daftar(arg('rentang') || '0-' + (FILM.total - 1))) if (!ada(f)) sisa.add(f); }
+else {
+  // Periksa semua argumen sebelum menyentuh cache.
+  const ids = arg('shot') === undefined ? [] : String(arg('shot')).toUpperCase().split(',').map(x => x.trim());
+  const shots = ids.map(id => FILM.shot.find(s => s.id === id));
+  if (shots.some(s => !s)) mati('Shot tidak dikenal. Pilihan: ' + FILM.shot.map(s => s.id).join(' '));
+  const frames = daftar(arg('rentang') || '0-' + (FILM.total - 1));
+  const h = crypto.createHash('sha256');
+  const tambah = file => {
+    const bytes = fs.readFileSync(file);
+    h.update(JSON.stringify([path.relative(AKAR, file), bytes.length])).update(bytes);
+  };
+  const baca = dir => {
+    for (const n of fs.readdirSync(dir).sort()) {
+      const file = path.join(dir, n);
+      if (fs.statSync(file).isDirectory()) baca(file);
+      else tambah(file);
+    }
+  };
+  baca(WEB);
+  tambah(path.join(AKAR, 'film.json'));
+  tambah(fileURLToPath(import.meta.url));
+  const versi = h.update(JSON.stringify([uk, !!arg('tajam'), !!arg('polos')])).digest('hex');
+  const cap = path.join(DIR, 'version.txt');
+  fs.mkdirSync(DIR, { recursive: true });
+  if (!fs.existsSync(cap) || fs.readFileSync(cap, 'utf8') !== versi) {
+    // Perubahan bersama berlaku untuk semua shot. Biarkan berkas lain tetap utuh.
+    for (const n of fs.readdirSync(DIR)) {
+      if (/^\d{4,}\.jpg(?:\.tmp)?$/.test(n)) fs.rmSync(path.join(DIR, n), {force: true});
+    }
+    fs.writeFileSync(cap + '.tmp', versi);
+    fs.renameSync(cap + '.tmp', cap);
+  }
+  for (const s of shots) for (let f = s.a; f <= s.b; f++) fs.rmSync(jalur(f), {force: true});
+  for (const f of frames) if (!ada(f)) sisa.add(f);
+}
 const antre = [], KEL = cek ? 6 : 20; { let q = []; for (const f of sisa) { if (q.length && (q.length === KEL || Math.abs(f - q[q.length - 1]) > 30)) { antre.push(q); q = []; } q.push(f); } if (q.length) antre.push(q); }
 const TOT = sisa.size, N = Math.max(1, Math.min(8, +(arg('jendela') || Math.min(3, os.cpus().length))));
 // ---------- server kecil ----------
@@ -63,7 +99,7 @@ const jaga = setInterval(() => { for (const i in W) if (Date.now() - W[i].t > 18
 process.on('SIGINT', () => { tutup = true; for (const i in W) W[i].p.kill(); console.log('\nDihentikan. Jalankan lagi perintah yang sama untuk melanjutkan.'); process.exit(0); });
 // ---------- jadikan video ----------
 const jalankan = (a) => new Promise((r) => { const p = spawn('ffmpeg', a, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', (d) => { e = (e + d).slice(-1500); }); p.on('exit', (c) => r([c, e])); });
-const video = async () => { const o = path.join(AKAR, 'output', `${FILM.nama}${kecil ? '-preview' : ''}.mp4`), E = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8', maxBuffer: 1e7 }).stdout || '', P = [], suara = ['audio.m4a', 'final.wav'].map((n) => path.join(AKAR, n)).find((p) => fs.existsSync(p)); if (E.includes('h264_videotoolbox')) P.push(['-c:v', 'h264_videotoolbox', '-b:v', kecil ? '3M' : '18M', '-profile:v', 'high', '-allow_sw', '1']); if (E.includes('libx264')) P.push(['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18']); if (!P.length) mati('ffmpeg ini tidak punya encoder H.264. Pasang ulang dengan: ' + (WIN ? 'winget install Gyan.FFmpeg' : 'brew install ffmpeg'));
+const video = async () => { const o = path.join(AKAR, 'output', `${FILM.nama}${kecil ? '-preview' : ''}.mp4`), E = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8', maxBuffer: 1e7 }).stdout || '', P = [], suara = (fs.existsSync(path.join(AKAR, 'tools/flow.py')) ? ['final.wav'] : ['final.wav', 'audio.m4a']).map((n) => path.join(AKAR, n)).find((p) => fs.existsSync(p)); if (!kecil && !suara) mati('Audio final belum ada. Jalankan mix.py atau periksa paket render.'); if (E.includes('h264_videotoolbox')) P.push(['-c:v', 'h264_videotoolbox', '-b:v', kecil ? '3M' : '18M', '-profile:v', 'high', '-allow_sw', '1']); if (E.includes('libx264')) P.push(['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18']); if (!P.length) mati('ffmpeg ini tidak punya encoder H.264. Pasang ulang dengan: ' + (WIN ? 'winget install Gyan.FFmpeg' : 'brew install ffmpeg'));
   for (const c of P) { const [x, e] = await jalankan(['-y', '-v', 'error', '-framerate', '30', '-i', path.join(DIR, '%04d.jpg'), ...(suara ? ['-i', suara] : []), '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-map', '0:v', ...(suara ? ['-map', '1:a'] : []), ...c, '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', ...(suara ? ['-c:a', ...(suara.endsWith('.m4a') ? ['copy'] : ['aac', '-b:a', '256k']), '-t', String(fs.readdirSync(DIR).filter((f) => f.endsWith('.jpg')).length / 30)] : []), '-movflags', '+faststart', o]); if (x === 0) return o; if (c === P[P.length - 1]) mati('ffmpeg gagal:\n' + e); } };
 let sudah = false; const mulai = Date.now(), beres = async () => { if (sudah) return; sudah = true; tutup = true; clearInterval(jaga); await new Promise((r) => setTimeout(r, 700)); for (const i in W) W[i].p.kill(); srv.close(); srv.closeAllConnections?.();
   if (TOT) console.log(`\nGambar selesai dalam ${dtk((Date.now() - mulai) / 1000)}${cek ? ' di ' + DIR : ''}`); if (!cek && !arg('rentang')) { console.log('Menyusun video…'); fs.mkdirSync(path.join(AKAR, 'output'), { recursive: true }); const o = await video(); console.log('\n✓ Selesai, total ' + dtk((Date.now() - mulai) / 1000) + '\n  ' + o + '\n'); if (MAC) spawn('open', [path.join(AKAR, 'output')], { stdio: 'ignore' }); if (WIN) spawn('explorer', [path.join(AKAR, 'output')], { stdio: 'ignore' }); }
