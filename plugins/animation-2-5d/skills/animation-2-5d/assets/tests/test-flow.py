@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Uji pengatur alur. Jalankan setiap habis mengubah tools/flow.py atau alat yang memanggilnya:  python3 assets/tests/test-flow.py
 Hasil render dan QC ditiru dengan berkas palsu, jadi tidak ada gambar yang dirender. Beberapa detik saja."""
-import json, os, shutil, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 D=Path(__file__).resolve().parent; S=D.parent.parent; T=Path(tempfile.mkdtemp(prefix='uji-flow-')); P=T/'film'; gagal=[]
 def cek(n,b,t=''): print(('✓ ' if b else '✗ ')+n); b or (gagal.append(n),print(t[-1500:]))
@@ -77,7 +77,19 @@ k,t=jalan(sys.executable,'tools/pack.py'); cek('pack.py terkunci sebelum cek mut
 tolak('gambar yang belum dilihat ditolak','X1 belum dilihat','lanjut')
 tulis('check/review.md','| X1 | 0.1 | ok: tangan menyambung, muka jelas, kaki napak |\n'); tulis('thumb.json',{'baris':[]}); tulis('output/uji-alur-thumbnail.png','x'); lolos('cek mutu lolos','thumbnail" lolos','lanjut')
 k,t=flow('butuh','cek'); cek('render akhir terbuka',k==0,t)
-tolak('belum ada video','Belum ada video','lanjut'); tulis('output/uji-alur.mp4','x'); lolos('selesai','✓ Selesai','lanjut')
+tolak('belum ada video','Belum ada video','lanjut')
+tulis('output/uji-alur.mp4',''); tolak('MP4 kosong ditolak','berkas kosong','lanjut')
+tulis('output/uji-alur.mp4','x'); tolak('MP4 rusak ditolak','tidak bisa diperiksa','lanjut')
+subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i',f'color=s=90x160:r=30:d={dur}',
+                '-i','final.wav','-c:v','libx264','-c:a','aac','output/uji-alur.mp4'], cwd=P,check=True)
+lolos('selesai','✓ Selesai','lanjut')
+(P/'output/uji-alur.mp4').unlink()
+tulis('web/catatan.json','{}')
+k,t=jalan(sys.executable,'tools/pack.py')
+cek('paket render dibuat tanpa M4A tersisa',k==0 and not (P/'audio.m4a').exists(),t)
+with zipfile.ZipFile(P/'output/uji-alur-render.zip') as z:
+    cek('arsip tidak memuat catatan pribadi',not any('catatan.json' in f for f in z.namelist()))
+lolos('ZIP valid lulus','✓ Selesai','lanjut')
 # perubahan membuka lagi tahapnya
 with open(P/'web/story.js','a') as f: f.write('// ubah\n')
 k,t=flow('butuh','cek'); cek('kode berubah: cek mutu terbuka lagi',k!=0,t)
